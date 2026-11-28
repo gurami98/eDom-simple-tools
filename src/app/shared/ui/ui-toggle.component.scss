@@ -1,0 +1,65 @@
+:host {
+  display: inline-flex;
+}
+
+.ui-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  color: var(--ui-control-text, var(--app-text));
+}
+
+input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.track {
+  position: relative;
+  width: 2.6rem;
+  height: 1.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--ui-control-border, var(--app-border));
+  background: var(--ui-control-bg-alt, var(--surface-alt));
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.thumb {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 1.18rem;
+  height: 1.18rem;
+  border-radius: 50%;
+  background: var(--ui-control-thumb, #ffffff);
+  border: 1px solid #0000001f;
+  box-shadow: 0 1px 2px #00000045;
+  transition: transform 140ms ease;
+}
+
+input:checked + .track {
+  background: var(--ui-control-accent, var(--button-bg));
+  border-color: var(--ui-control-accent, var(--button-bg));
+}
+
+input:checked + .track .thumb {
+  transform: translateX(1.15rem);
+}
+
+input:focus-visible + .track {
+  outline: 2px solid var(--ui-control-focus, var(--link));
+  outline-offset: 2px;
+}
+
+input:disabled + .track,
+input:disabled ~ .label {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.label {
+  font-size: 0.9rem;
+}

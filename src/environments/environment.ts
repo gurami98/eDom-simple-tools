@@ -8,7 +8,7 @@ export const environment = {
   nav: {
     bannedUsers: true,
     damageCalculator: true,
-    mapParser: false,
+    mapParser: true,
     battleStats: false,
     monthlyStats: false,
     weeklyStats: false

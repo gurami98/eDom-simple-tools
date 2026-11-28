@@ -1,0 +1,115 @@
+:host {
+  display: inline-flex;
+}
+
+.ui-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ui-control-text, var(--app-text));
+}
+
+.ui-label {
+  font-size: 0.86rem;
+  color: var(--ui-control-muted, var(--app-muted));
+}
+
+.ui-select-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.ui-trigger::after {
+  content: '';
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-60%) rotate(45deg);
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.ui-trigger {
+  position: relative;
+  min-width: 10.5rem;
+  border: 1px solid var(--ui-control-border, var(--app-border));
+  border-radius: var(--ui-control-radius, 0.6rem);
+  background: var(--ui-control-bg, var(--surface-bg));
+  color: var(--ui-control-text, var(--app-text));
+  padding: 0.48rem 2rem 0.48rem 0.68rem;
+  text-align: left;
+}
+
+.ui-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 40;
+  min-width: 100%;
+  border: 1px solid var(--ui-control-border, var(--app-border));
+  border-radius: var(--ui-control-radius, 0.6rem);
+  background: var(--ui-control-bg, var(--surface-bg));
+  box-shadow: 0 8px 18px #0000001f;
+  padding: 0.25rem;
+}
+
+.ui-options button {
+  width: 100%;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--ui-control-text, var(--app-text));
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+  font-size: 0.86rem;
+}
+
+.ui-options button.active,
+.ui-options button:hover {
+  background: var(--ui-control-bg-alt, var(--surface-alt));
+}
+
+.ui-options button.selected {
+  font-weight: 700;
+}
+
+.ui-trigger:focus-visible,
+.ui-options button:focus-visible {
+  outline: 2px solid var(--ui-control-focus, var(--link));
+  outline-offset: 1px;
+}
+
+.ui-trigger:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.ui-trigger,
+.ui-options button {
+  font: inherit;
+}
+
+/* Keep old selector compatibility for pages that still use native select styles. */
+.ui-select {
+  min-width: 9rem;
+  border: 1px solid var(--ui-control-border, var(--app-border));
+  border-radius: var(--ui-control-radius, 0.6rem);
+  background: var(--ui-control-bg, var(--surface-bg));
+  color: var(--ui-control-text, var(--app-text));
+  padding: 0.48rem 2rem 0.48rem 0.68rem;
+  appearance: none;
+}
+
+.ui-select:focus-visible {
+  outline: 2px solid var(--ui-control-focus, var(--link));
+  outline-offset: 1px;
+}
+
+.ui-select:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

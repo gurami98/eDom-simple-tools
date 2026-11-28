@@ -1,0 +1,11 @@
+<label class="ui-checkbox" [attr.for]="id">
+  <input
+    [id]="id"
+    type="checkbox"
+    [checked]="checked"
+    [disabled]="disabled"
+    (change)="onChange($event)"
+  />
+  <span class="box" aria-hidden="true"></span>
+  <span class="label">{{ label }}</span>
+</label>

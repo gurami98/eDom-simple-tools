@@ -20,22 +20,18 @@
   .menu-container a:hover { text-decoration: underline; }
   .active-menu { color: var(--calc-accent); font-weight: 650; text-decoration: none; border-bottom: 2px solid var(--calc-note-dot); }
   .theme-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     margin-left: 0;
     color: var(--app-muted);
-  }
-  .theme-controls .select-trigger,
-  .theme-controls .theme-options,
-  .theme-controls .track {
-    border-color: var(--calc-line);
-    background: var(--surface-bg);
-    color: var(--app-text);
-  }
-  .theme-controls .mode-toggle input:not(:checked) + .track {
-    background: var(--surface-alt);
-  }
-  .theme-controls .mode-toggle input:checked + .track {
-    background: var(--calc-accent);
-    border-color: var(--calc-accent);
+    --ui-control-bg: var(--surface-bg);
+    --ui-control-bg-alt: var(--surface-alt);
+    --ui-control-border: var(--calc-line);
+    --ui-control-text: var(--app-text);
+    --ui-control-muted: var(--app-muted);
+    --ui-control-focus: var(--link);
+    --ui-control-accent: var(--calc-accent);
   }
   .credits { position: static; font-size: 11px; color: var(--calc-muted); }
   .credits a { color: var(--calc-accent); white-space: nowrap; }

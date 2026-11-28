@@ -1,56 +1,80 @@
-<h1 class="resources-title">Resources</h1>
+<section class="map-bonuses">
+  <header class="toolbar">
+    <div>
+      <h1>Map Resources</h1>
+      <p class="subtitle">Click any card to open the region in a new tab.</p>
+    </div>
 
-<div class="filters-container">
-  <h2>Filters</h2>
-  <br>
-    <label for="resourceTypes">Resource Type</label>
-    <br>
-      <select id="resourceTypes" name="resourceTypes" [(ngModel)]="resourceType">
-        <option value="weapon">Weapon</option>
-        <option value="food">Food</option>
-        <option value="house">House</option>
-      </select>
+    <div class="filters" role="group" aria-label="Map resource filters">
+      <app-ui-dropdown
+        label="Type"
+        [value]="selectedType()"
+        [options]="typeOptions"
+        (valueChange)="setResourceType($event)"
+      />
 
-      <br><br>
+      <app-ui-toggle
+        class="rare-toggle"
+        label="Rare only"
+        [checked]="rareOnly()"
+        (checkedChange)="setRareOnly($event)"
+      />
+    </div>
+  </header>
 
-      <label for="rarity">Rarity</label>
-      <br>
-        <input type="checkbox" id="rarity" name="rarity" [(ngModel)]="resourceRarity">
-      </div>
+  @if (loading()) {
+    <div class="status">Loading resources...</div>
+  } @else if (error()) {
+    <div class="status status-error">{{ error() }}</div>
+  } @else {
+    <div class="results-meta">
+      {{ filteredResources().length }} results
+    </div>
 
-      <div class="table-container resources-container">
-        <div class="table-header-container resources-header-container">
-          <div class="col">
-            <p>ID</p>
+    <div class="resource-grid">
+      @for (resource of filteredResources(); track resource.regionID) {
+        <article class="resource-card" (click)="openRegion(resource)">
+          <div class="card-header">
+            <span class="resource-id">#{{ resource.regionID }}</span>
           </div>
-          <div class="col">
-            <p>Resource</p>
+
+          <div class="resource-main">
+            <img
+              [src]="resourceImageUrl(resource.resource)"
+              [alt]="resource.resource"
+              loading="lazy"
+              (error)="onImageError($event, 'resource')"
+            />
+            <strong>{{ resource.resource }}</strong>
           </div>
-          <div class="col">
-            <p>Owner</p>
-          </div>
-          <div class="col">
-            <p>Original Owner</p>
-          </div>
-        </div>
-        @for (resource of filteredResources; track resource) {
-          <div
-            class="table-row-container resource-container"
-            (click)="openRegion(resource)"
-            >
-            <div class="col">{{resource.regionID}}</div>
-            <div class="col img-container">
-              <img [src]="'https://edominations.com/public/game/resource/' + resource.resource + '.png'" alt="">
-              <p>{{resource.resource}}</p>
+
+          <div class="owner-row">
+            <span>Current</span>
+            <div class="owner">
+              <img
+                [src]="flagImageUrl(resource.owner_current_value)"
+                [alt]="resource.owner_current_name"
+                loading="lazy"
+                (error)="onFlagImageError($event, resource.owner_current_value)"
+              />
+              <span>{{ resource.owner_current_name || '-' }}</span>
             </div>
-            <div class="col img-container">
-              <img [src]="'https://edominations.com/public/game/flags/flat/32/' + resource.owner_current_value + '.png'" alt="rank">
-              <p>{{resource.owner_current_name}}</p>
-            </div>
-            <div class="col img-container">
-              <img [src]="'https://edominations.com/public/game/flags/flat/32/' + resource.owner_original_value + '.png'" alt="rank">
-              <p>{{resource.owner_original_name}}</p>
+          </div>
+
+          <div class="owner-row">
+            <span>Original</span>
+            <div class="owner">
+              <img
+                [src]="flagImageUrl(resource.owner_original_value)"
+                [alt]="resource.owner_original_name"
+                loading="lazy"
+                (error)="onFlagImageError($event, resource.owner_original_value)"
+              />
+              <span>{{ resource.owner_original_name || '-' }}</span>
             </div>
           </div>
-        }
-      </div>
+        </article>
+      }
+    </div>
+  }
+</section>

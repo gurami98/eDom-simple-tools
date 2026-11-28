@@ -12,32 +12,17 @@
       }
     </nav>
     <div class="theme-controls" aria-label="Appearance settings">
-      <div class="theme-select" #themeMenu>
-        <span>Theme</span>
-        <button type="button" class="select-trigger" [attr.aria-expanded]="themeMenuOpen()" aria-haspopup="listbox"
-          aria-controls="theme-options" (click)="toggleThemeMenu()" (keydown)="onThemeTriggerKeydown($event)">
-          <span>{{ selectedThemeLabel() }}</span>
-        </button>
-        @if (themeMenuOpen()) {
-          <ul id="theme-options" class="theme-options" role="listbox"
-            [attr.aria-activedescendant]="'theme-option-' + focusedThemeIndex()" (keydown)="onThemeListKeydown($event)">
-            @for (option of themeOptions; track option; let i = $index) {
-              <li role="presentation">
-                <button type="button" role="option" [id]="'theme-option-' + i" [attr.aria-selected]="option.key === theme()"
-                  [class.active]="i === focusedThemeIndex()" [class.selected]="option.key === theme()" (mouseenter)="setFocusedThemeIndex(i)"
-                  (click)="selectTheme(option.key)">
-                  {{ option.label }}
-                </button>
-              </li>
-            }
-          </ul>
-        }
-      </div>
-      <label class="mode-toggle" for="darkModeSwitch" [attr.aria-label]="darkMode() ? 'Disable dark mode' : 'Enable dark mode'">
-        <input id="darkModeSwitch" type="checkbox" role="switch" [checked]="darkMode()" (change)="onDarkModeChange($event)">
-        <span class="track" aria-hidden="true"><span class="thumb"></span></span>
-        <span class="mode-label">{{ darkMode() ? 'Dark' : 'Light' }}</span>
-      </label>
+      <app-ui-dropdown
+        label="Theme"
+        [value]="theme()"
+        [options]="themeDropdownOptions"
+        (valueChange)="onThemeChange($event)"
+      />
+      <app-ui-toggle
+        [label]="darkMode() ? 'Dark' : 'Light'"
+        [checked]="darkMode()"
+        (checkedChange)="onDarkModeChange($event)"
+      />
     </div>
     <div class="credits">
       <p>Created by <a href="https://edominations.com/en/profile/983" target="_blank">Bloody Avenger</a></p>
