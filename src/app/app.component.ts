@@ -27,8 +27,8 @@ export class AppComponent implements OnInit {
   @ViewChild('appShell') appShellRef?: ElementRef<HTMLElement>;
 
   readonly themeOptions: ThemeOption[] = [
+    {key: 'ember', label: 'Crimson Night'},
     {key: 'combat', label: 'Combat Green'},
-    {key: 'ember', label: 'Black / Red / White'},
     {key: 'royal', label: 'Royal Blue'},
     {key: 'contrast', label: 'High Contrast'}
   ];
@@ -38,8 +38,8 @@ export class AppComponent implements OnInit {
   }));
   readonly navItems: NavItem[] = this.buildNavItems();
 
-  readonly theme = signal<ThemeKey>('combat');
-  readonly darkMode = signal(false);
+  readonly theme = signal<ThemeKey>('ember');
+  readonly darkMode = signal(true);
   readonly mobileMenuOpen = signal(false);
 
   ngOnInit(): void {
@@ -50,7 +50,7 @@ export class AppComponent implements OnInit {
       this.theme.set(savedTheme);
     }
 
-    this.darkMode.set(savedMode === '1');
+    this.darkMode.set(savedMode === null ? true : savedMode === '1');
     this.applyTheme();
   }
 
