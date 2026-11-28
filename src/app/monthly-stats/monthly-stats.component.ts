@@ -11,6 +11,7 @@ import {
 } from "rxjs";
 import { HttpClient } from "@angular/common/http";
 import { FormsModule } from '@angular/forms';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-monthly-stats',
@@ -23,7 +24,7 @@ export class MonthlyStatsComponent {
   private readonly http = inject(HttpClient);
 
   country = ''
-  baseUrl = 'https://edominations.com/en/api/battle-damage'
+  baseUrl = `${environment.apiBase}/battle-damage`
 
   firstBattleIdApril: number = 79843;
   lastBattleIdApril: number = 81133;
@@ -385,7 +386,7 @@ export class MonthlyStatsComponent {
   // }
 
   getCountryStats(){
-    const baseUrl = `https://edominations.com/en/api/citizen`;
+    const baseUrl = `${environment.apiBase}/citizen`;
     const ids = Object.keys(this.ranking);
     this.countryRanking = {};
 
@@ -457,7 +458,7 @@ export class MonthlyStatsComponent {
   }
 
   // getCountryStats(){
-  //   const baseUrl = `https://edominations.com/en/api/citizen`
+  //   const baseUrl = `${environment.apiBase}/citizen`
   //   const requests: any[] = [];
   //   this.countryRanking = {};
   //

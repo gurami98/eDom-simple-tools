@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BattleStatsResponse, UserStats } from '../models';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-battle-stats',
@@ -12,7 +13,7 @@ import { BattleStatsResponse, UserStats } from '../models';
 })
 export class BattleStatsComponent {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'https://edominations.com/en/api/battle-damage';
+  private readonly baseUrl = `${environment.apiBase}/battle-damage`;
 
   readonly battleIdFormControl = new FormControl('', {
     nonNullable: true,

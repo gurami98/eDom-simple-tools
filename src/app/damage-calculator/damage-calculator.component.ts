@@ -8,6 +8,7 @@ import {
   battleError, calculateDamage, defaultBattle, examplePlayer, inventoryHits,
   Player, playerError, Round, WeaponId, weapons
 } from './damage-formula';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-damage-calculator',
@@ -84,7 +85,7 @@ export class DamageCalculatorComponent implements OnDestroy {
     if (this.importing || !/^[1-9]\d*$/.test(id)) return;
     this.importing = true;
     this.profileMessage = '';
-    this.request = this.http.get<Record<string, User>>(`https://edominations.com/en/api/citizen/${id}`)
+    this.request = this.http.get<Record<string, User>>(`${environment.apiBase}/citizen/${id}`)
       .pipe(timeout(12000))
       .subscribe({
         next: response => {

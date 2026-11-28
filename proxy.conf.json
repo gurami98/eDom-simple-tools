@@ -1,0 +1,12 @@
+{
+  "/en/api": {
+    "target": "https://edominations.com",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "debug",
+    "headers": {
+      "Origin": "https://edominations.com",
+      "Referer": "https://edominations.com/"
+    }
+  }
+}

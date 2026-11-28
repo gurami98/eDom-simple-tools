@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { tap } from 'rxjs';
 import { countries } from '../countries';
 import { Resource, ResourcesResponse } from '../models';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-map-bonuses',
@@ -14,6 +15,7 @@ import { Resource, ResourcesResponse } from '../models';
 })
 export class MapBonusesComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly apiBase = environment.apiBase;
 
   resources: Resource[] = [];
   resourceType = 'weapon';
@@ -34,7 +36,7 @@ export class MapBonusesComponent implements OnInit {
   }
 
   fetchMapResourcesData(){
-    this.http.get<ResourcesResponse>('https://edominations.com/en/api/map/1').pipe(
+    this.http.get<ResourcesResponse>(`${this.apiBase}/map/1`).pipe(
       tap((resources) => {
         for (let resourceKey in resources) {
           resources[resourceKey].regionID = resourceKey;

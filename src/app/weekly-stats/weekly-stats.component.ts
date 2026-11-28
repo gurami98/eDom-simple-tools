@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { User } from '../models';
 import { UserService } from '../services/user.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-weekly-stats',
@@ -35,7 +36,7 @@ export class WeeklyStatsComponent {
   }
 
   getPlayerStats(){
-    const baseUrl = `https://edominations.com/en/api/citizen`
+    const baseUrl = `${environment.apiBase}/citizen`
     const requests: any[] = [];
     // this.countryRanking = {};
     const filteredUsers = this.allUsers.filter(user => (user.Banned === "No" && user.LastSeen >= (this.currentEdomDay - 8)));

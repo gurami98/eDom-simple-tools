@@ -3,6 +3,7 @@ import {User} from "../models";
 import { HttpClient } from "@angular/common/http";
 import {countries} from "../countries";
 import {BehaviorSubject, catchError, concatMap, finalize, from, map, of, switchMap, throwError, toArray} from "rxjs";
+import { environment } from '../../environments/environment';
 
 interface UsersSnapshot {
   generatedAt: string;
@@ -108,7 +109,7 @@ export class UserService {
   }
 
   private fetchFromLiveApi() {
-    const baseUrl = 'https://edominations.com/en/api/citizenship';
+    const baseUrl = `${environment.apiBase}/citizenship`;
     return from(countries).pipe(
       concatMap((country) =>
         this.http.get<Record<string, User>>(`${baseUrl}/${country.id}`).pipe(
