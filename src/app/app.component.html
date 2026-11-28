@@ -1,5 +1,5 @@
 <header class="app-shell" [class.mobile-open]="mobileMenuOpen()" #appShell>
-  <div class="brand"><i aria-hidden="true"></i>eDominations</div>
+  <a class="brand" routerLink="/" (click)="closeMobileMenu()"><i aria-hidden="true"></i>eDominations</a>
   <button type="button" class="menu-toggle" [attr.aria-expanded]="mobileMenuOpen()" aria-controls="mobile-nav-panel"
     aria-label="Toggle navigation menu" (click)="toggleMobileMenu()">
     <span></span><span></span><span></span>

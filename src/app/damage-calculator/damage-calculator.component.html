@@ -88,9 +88,16 @@
       </div>
     </section>
 
-    <details class="panel fold">
-      <summary><h2><i class="icon modifier-icon" aria-hidden="true">±</i>Damage modifiers</h2></summary>
-      <div class="fold-body">
+    <section class="panel fold" [class.open]="modifiersOpen">
+      <button
+        class="fold-toggle"
+        type="button"
+        [attr.aria-expanded]="modifiersOpen"
+        aria-controls="damage-modifiers-panel"
+        (click)="toggleModifiers()"
+      ><h2><i class="icon modifier-icon" aria-hidden="true">±</i>Damage modifiers</h2></button>
+      <div class="fold-body" id="damage-modifiers-panel">
+        <div class="fold-body-inner">
         <h3>Equipment &amp; consumables</h3>
         <label>Total equipment bonus (%)
           <input type="number" min="0" step="any" name="equipment" [(ngModel)]="battle.equipment">
@@ -154,11 +161,19 @@
             <p class="hint">The perk and pack apply to citizens of the country being liberated.</p>
           }
         </div>
-      </details>
+        </div>
+      </section>
 
-      <details class="panel fold">
-        <summary><h2><i class="icon inventory-icon" aria-hidden="true"></i>Energy inventory</h2></summary>
-        <div class="fold-body">
+      <section class="panel fold" [class.open]="inventoryOpen">
+        <button
+          class="fold-toggle"
+          type="button"
+          [attr.aria-expanded]="inventoryOpen"
+          aria-controls="energy-inventory-panel"
+          (click)="toggleInventory()"
+        ><h2><i class="icon inventory-icon" aria-hidden="true"></i>Energy inventory</h2></button>
+        <div class="fold-body" id="energy-inventory-panel">
+          <div class="fold-body-inner">
           <p class="hint">Estimate damage from bars and adrenaline using the current battle setup. Each hit costs 10 energy.</p>
           <div class="fields pairs">
             <label>Energy pool<input type="number" min="3000" max="4200" step="1" name="energyPool" [(ngModel)]="pool"></label>
@@ -175,8 +190,9 @@
         } @else {
           <p role="status">Use a whole energy pool from 3,000 to 4,200 and whole, nonnegative item counts.</p>
         }
+          </div>
       </div>
-    </details>
+    </section>
   </div>
 
   <aside class="results" aria-label="Damage results">

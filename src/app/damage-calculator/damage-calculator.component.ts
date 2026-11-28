@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Subscription, timeout } from 'rxjs';
+import { finalize, Subscription, timeout } from 'rxjs';
 import { User } from '../models';
 import {
   battleError, calculateDamage, defaultBattle, examplePlayer, inventoryHits,
@@ -19,6 +19,7 @@ import { environment } from '../../environments/environment';
 })
 export class DamageCalculatorComponent implements OnDestroy {
   private readonly http = inject(HttpClient);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly weapons = weapons;
   readonly weaponIds = Object.keys(weapons) as WeaponId[];
@@ -35,6 +36,8 @@ export class DamageCalculatorComponent implements OnDestroy {
   adrenaline: (number | null)[] = [0, 0, 0, 0, 0];
 
   importOpen = false;
+  modifiersOpen = false;
+  inventoryOpen = false;
   profileId = '';
   importing = false;
   profileMessage = '';
@@ -80,16 +83,30 @@ export class DamageCalculatorComponent implements OnDestroy {
     this.profileMessage = '';
   }
 
+  toggleModifiers(): void {
+    this.modifiersOpen = !this.modifiersOpen;
+  }
+
+  toggleInventory(): void {
+    this.inventoryOpen = !this.inventoryOpen;
+  }
+
   importProfile() {
     const id = this.profileId.trim();
     if (this.importing || !/^[1-9]\d*$/.test(id)) return;
     this.importing = true;
     this.profileMessage = '';
     this.request = this.http.get<Record<string, User>>(`${environment.apiBase}/citizen/${id}`)
-      .pipe(timeout(12000))
+      .pipe(
+        timeout(12000),
+        finalize(() => {
+          this.importing = false;
+          this.request = undefined;
+          this.cdr.markForCheck();
+        })
+      )
       .subscribe({
         next: response => {
-          this.importing = false;
           const citizen = response && (response[0] ?? response[id]);
           if (!citizen) {
             this.profileMessage = 'Profile not found. Check the ID or enter your stats below.';
@@ -107,7 +124,6 @@ export class DamageCalculatorComponent implements OnDestroy {
           this.profileMessage = `Imported stats for ${citizen.Name || 'profile ' + id}.`;
         },
         error: () => {
-          this.importing = false;
           this.profileMessage = 'Couldn’t load this profile. Try again or enter your stats below.';
         }
       });
