@@ -1,19 +1,127 @@
-.menu-container{
+.app-shell {
   display: flex;
-  gap: 16px;
-  padding: 16px;
-}
+  align-items: center;
+  gap: 18px;
+  min-height: 64px;
+  padding: 0 max(24px, calc((100vw - 1136px) / 2));
+  background: var(--surface-bg);
+  border-bottom: 1px solid var(--calc-line);
+  color: var(--calc-ink);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  position: relative;
 
-.active-menu{
-  color: blue;
-  text-decoration: underline;
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; letter-spacing: -.045em; }
+  .brand i { width: 26px; height: 26px; border-radius: 6px; background: var(--calc-accent); display: grid; place-items: center; }
+  .brand i::before { content: ''; width: 11px; height: 13px; transform: skew(-16deg); border: solid var(--brand-mark, var(--calc-output-emphasis)); border-width: 0 4px; }
+  .menu-toggle { display: none; }
+  .shell-content { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; }
+  .menu-container { display: flex; padding: 0; gap: 16px; align-items: center; white-space: nowrap; font-size: 13px; margin-right: auto; }
+  .menu-container a { padding: 6px 0; }
+  .menu-container a:hover { text-decoration: underline; }
+  .active-menu { color: var(--calc-accent); font-weight: 650; text-decoration: none; border-bottom: 2px solid var(--calc-note-dot); }
+  .theme-controls {
+    margin-left: 0;
+    color: var(--app-muted);
+  }
+  .theme-controls .select-trigger,
+  .theme-controls .theme-options,
+  .theme-controls .track {
+    border-color: var(--calc-line);
+    background: var(--surface-bg);
+    color: var(--app-text);
+  }
+  .theme-controls .mode-toggle input:not(:checked) + .track {
+    background: var(--surface-alt);
+  }
+  .theme-controls .mode-toggle input:checked + .track {
+    background: var(--calc-accent);
+    border-color: var(--calc-accent);
+  }
+  .credits { position: static; font-size: 11px; color: var(--calc-muted); }
+  .credits a { color: var(--calc-accent); white-space: nowrap; }
 }
-
-.credits{
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  a{
-    color: blue;
+@media (max-width: 1240px) {
+  .app-shell {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  .app-shell .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 34px;
+    margin-left: auto;
+    border: 1px solid var(--calc-line);
+    border-radius: 8px;
+    background: var(--surface-bg);
+    color: var(--calc-accent);
+    padding: 0;
+    position: relative;
+  }
+  .app-shell .menu-toggle span {
+    position: absolute;
+    left: 50%;
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: translateX(-50%);
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .app-shell .menu-toggle span:nth-child(1) { top: 10px; }
+  .app-shell .menu-toggle span:nth-child(2) { top: 16px; }
+  .app-shell .menu-toggle span:nth-child(3) { top: 22px; }
+  .app-shell.mobile-open .menu-toggle span:nth-child(1) {
+    top: 16px;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .app-shell.mobile-open .menu-toggle span:nth-child(2) {
+    opacity: 0;
+  }
+  .app-shell.mobile-open .menu-toggle span:nth-child(3) {
+    top: 16px;
+    transform: translateX(-50%) rotate(-45deg);
+  }
+  .app-shell .shell-content {
+    display: none;
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: calc(100% + 8px);
+    z-index: 40;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    border: 1px solid var(--calc-line);
+    border-radius: 10px;
+    background: var(--surface-bg);
+    padding: 10px 12px 12px;
+    box-shadow: 0 8px 18px #00000014;
+  }
+  .app-shell.mobile-open .shell-content {
+    display: flex;
+  }
+  .app-shell .menu-container {
+    margin-right: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    white-space: normal;
+    font-size: 12px;
+  }
+  .app-shell .menu-container a {
+    display: block;
+    padding: 9px 2px;
+    border-bottom: 1px solid var(--calc-line);
+  }
+  .app-shell .theme-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .app-shell .credits {
+    text-align: left;
+    font-size: 10px;
   }
 }

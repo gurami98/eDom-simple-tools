@@ -1,16 +1,92 @@
-<h1 class="title">Current month stats (1 april / battleID {{firstBattleIdApril}} - 30 april / battleID {{lastBattleIdApril}})</h1>
+<div class="tabs-container">
+  <button (click)="getAprilStats()">April stats (1 - 30 April)</button>
+  <button (click)="getMayStats()">May stats (1 - 31 May)</button>
+  <button (click)="getJuneStats()">June stats (1 - 31 June)</button>
+</div>
 
 <div class="tabs-container">
-  <button (click)="showPlayerLeaderboard = true">Players leaderboard</button>
-  <button (click)="showPlayerLeaderboard = false">Country leaderboard</button>
+  <button (click)="getCombinedStats(firstBattleIdApril, lastBattleIdJune)">Combined stats (1 April - 30 June)</button>
+</div>
+
+<div class="tabs-container">
+  <button (click)="getJulyStats()">July stats (1 July - 31 July)</button>
+  <button (click)="getAugustStats()">August stats (1 August - 31 August)</button>
+  <button (click)="getSeptemberStats()">September stats (1 September - 30 September)</button>
+</div>
+
+
+<div class="tabs-container">
+  <button (click)="getCombinedStats(firstBattleIdJuly, lastBattleIdSeptember)">Combined stats (1 July - 30 September)</button>
+</div>
+
+<div class="tabs-container">
+  <button (click)="getSpiritEventStats()">Spirit event stats (1 August - 18 August )</button>
+</div>
+
+
+<div class="tabs-container">
+  <button (click)="getOctoberStats()">October stats (1 October - 31 October)</button>
+  <button (click)="getNovemberStats()">November stats (1 November - 30 November)</button>
+  <button (click)="getDecemberStats()">December stats (1 December - 31 December)</button>
+</div>
+
+<div class="tabs-container">
+  <button (click)="getCombinedStats(firstBattleIdOctober, lastBattleIdDecember)">Combined stats (1 October - 31 December)</button>
+</div>
+
+<div class="tabs-container">
+  <button (click)="getHalloweenStats()">Halloween event stats (1 October - 15 October)</button>
+  <button (click)="getChristmasSpiritStats()">Christmas Spirit 2025 event stats (29 November - 30 December)</button>
+</div>
+
+
+<div class="tabs-container">
+  <button (click)="January2026Stats()">2026 January stats (1 January - 31 January)</button>
+  <button (click)="getCombinedStats(firstBattleId2026January, lastBattleId2026March)">2026 January-March reshuffle stats (1 January - 31 March)</button>
+</div>
+
+<div class="tabs-container">
+  <button (click)="April2026Stats()">2026 April stats (1 April - 31 April)</button>
+  <button (click)="May2026Stats()">2026 May stats (1 May - 31 May)</button>
+  <button (click)="June2026Stats()">2026 June stats (1 June - 31 June)</button>
+  <button (click)="getCombinedStats(firstBattleId2026MaySpirit, lastBattleId2026MaySpirit)">2026 Spring Spirit stats (18 May - 31 May)</button>
+  <button (click)="getCombinedStats(firstBattleId2026April, lastBattleId2026June)">2026 April-June reshuffle stats (1 April - 31 June)</button>
+</div>
+
+<div class="tabs-container">
+  <button (click)="July2026Stats()">2026 July stats (1 July - 31 July)</button>
+  <button (click)="August2026Stats()">2026 August stats (1 August - 31 August)</button>
+  <button (click)="September2026Stats()">2026 September stats (1 September - 31 September)</button>
+  <button (click)="getCombinedStats(firstBattleId2026AugustSpirit, lastBattleId2026AugustSpirit)">2026 August Spirit stats (21 August - 4 September)</button>
+  <button (click)="getCombinedStats(firstBattleId2026July, lastBattleId2026September)">2026 July-September reshuffle stats (1 July - 31 September)</button>
+</div>
+
+<div class="tabs-container">
+  <button (click)="LeagueOfNations2026Stats()">2026 League of Nations stats (2026 October)</button>
+  <button (click)="November2026Stats()">2026 November stats</button>
+</div>
+
+<div class="tabs-container">
+  <label for="country">Filter players by country</label>
+  <input type="text" id="country" name="country" [(ngModel)]="country" (ngModelChange)="filterByCountry($event)">
+</div>
+
+
+<ng-container *ngIf="rankingArray.length && countryRankingArray.length && !loading">
+
+<!--<h1 class="title">Current month stats (1 May / battleID {{firstBattleIdMay}} - {{ todayDate }} / battleID {{lastBattleIdMay}})</h1>-->
+
+<div class="tabs-container">
+  <button (click)="showPlayerLeaderboard = true">Players Leaderboard</button>
+  <button (click)="showPlayerLeaderboard = false">Country Leaderboard</button>
 </div>
 
 <ng-container *ngIf="showPlayerLeaderboard">
-  <button (click)="sortPlayersByDmgRanking()" style="margin-left: 16px">sort by dmg</button>
-  <button (click)="sortPlayersByHitRanking()" style="margin-left: 16px">sort by hits</button>
-  <p class="total-count">total count: {{rankingArray.length}}</p>
-  <div class="table-container banned-users-container">
-    <div class="table-header-container banned-users-container-header">
+  <button (click)="sortPlayersByDmgRanking()" style="margin-left: 16px">Sort by dmg</button>
+  <button (click)="sortPlayersByHitRanking()" style="margin-left: 16px">Sort by hits</button>
+  <p class="total-count">Total count: {{filteredRankingArray.length}}</p>
+  <div class="table-container users-container">
+    <div class="table-header-container users-container-header">
       <div class="col">
         <p>#</p>
       </div>
@@ -21,14 +97,17 @@
         <p>Name</p>
       </div>
       <div class="col">
+        <p>Country</p>
+      </div>
+      <div class="col">
         <p>Hits</p>
       </div>
       <div class="col">
         <p>Damage</p>
       </div>
     </div>
-    <div *ngFor="let user of rankingArray; let i = index;"
-         class="table-row-container banned-user-container"
+    <div *ngFor="let user of filteredRankingArray; let i = index;"
+         class="table-row-container user-container"
          (click)="openProfile(user.ID)">
       <div class="col">
         <p>{{i+1}}</p>
@@ -38,6 +117,9 @@
       </div>
       <div class="col">
         <p>{{user.Name}}</p>
+      </div>
+      <div class="col">
+        <p>{{user.CS}}</p>
       </div>
       <div class="col">
         <p>{{user.Hits.toLocaleString()}}</p>
@@ -52,8 +134,8 @@
 <ng-container *ngIf="!showPlayerLeaderboard">
   <button (click)="sortCountriesByDmgRanking()" style="margin-left: 16px">sort by dmg</button>
   <button (click)="sortCountriesByHitRanking()" style="margin-left: 16px">sort by hits</button>
-  <div class="table-container banned-users-container">
-    <div class="table-header-container banned-users-container-header">
+  <div class="table-container countries-container">
+    <div class="table-header-container countries-container-header">
       <div class="col">
         <p>#</p>
       </div>
@@ -68,7 +150,7 @@
       </div>
     </div>
     <div *ngFor="let user of countryRankingArray; let i = index;"
-         class="table-row-container banned-user-container">
+         class="table-row-container country-container">
       <div class="col">
         <p>{{i+1}}</p>
       </div>
@@ -84,3 +166,7 @@
     </div>
   </div>
 </ng-container>
+
+</ng-container>
+
+<h2 class="total-count" *ngIf="loading">Loading...</h2>

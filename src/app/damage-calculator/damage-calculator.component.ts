@@ -1,15 +1,117 @@
-import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, OnDestroy } from '@angular/core';
+import { Subscription, timeout } from 'rxjs';
+import { User } from '../models';
+import {
+  battleError, calculateDamage, defaultBattle, examplePlayer, inventoryHits,
+  Player, playerError, Round, WeaponId, weapons
+} from './damage-formula';
 
 @Component({
   selector: 'app-damage-calculator',
   templateUrl: './damage-calculator.component.html',
-  styleUrls: ['./damage-calculator.component.css']
+  styleUrls: ['./damage-calculator.component.scss', './damage-controls.scss']
 })
-export class DamageCalculatorComponent implements OnInit {
+export class DamageCalculatorComponent implements OnDestroy {
+  readonly weapons = weapons;
+  readonly weaponIds = Object.keys(weapons) as WeaponId[];
+  readonly rounds: { id: Round; label: string }[] = [
+    { id: 1, label: 'Urban' }, { id: 2, label: 'Land' }, { id: 3, label: 'Air' }
+  ];
+  readonly qualities = [1, 2, 3, 4, 5, 6];
+  readonly boosterQualities = [1, 2, 3, 4, 5];
 
-  constructor() { }
+  player = { ...examplePlayer };
+  battle = { ...defaultBattle };
+  pool: number | null = 3000;
+  bars: number | null = 0;
+  adrenaline: (number | null)[] = [0, 0, 0, 0, 0];
 
-  ngOnInit(): void {
+  importOpen = false;
+  profileId = '';
+  importing = false;
+  profileMessage = '';
+  private request?: Subscription;
+
+  constructor(private http: HttpClient) {}
+
+  get damage() { return calculateDamage(this.player, this.battle); }
+  get error() { return playerError(this.player) || battleError(this.battle); }
+  get supplyHits() { return inventoryHits(this.pool, this.bars, this.adrenaline); }
+  get weapon() { return weapons[this.battle.weapon]; }
+  get attacking() { return this.battle.side === 'attack' || this.battle.side === 'resistance'; }
+
+  setRound(round: Round) {
+    this.battle.round = Number(round) as Round;
+    this.syncWeaponAndQuality();
   }
 
+  setWeapon(weapon: WeaponId) {
+    this.battle.weapon = weapon;
+    this.syncWeaponAndQuality();
+  }
+
+  private syncWeaponAndQuality() {
+    const round = this.battle.round;
+    const currentWeapon = weapons[this.battle.weapon];
+    if (currentWeapon.round[round - 1] == null) {
+      this.battle.weapon = round === 2 ? 'tank' : 'weapon';
+    }
+
+    const availableQualities = weapons[this.battle.weapon].power.length;
+    if (availableQualities === 1) {
+      this.battle.quality = 1;
+      return;
+    }
+
+    const currentQuality = this.battle.quality ?? 1;
+    this.battle.quality = Math.max(1, Math.min(currentQuality, availableQualities));
+  }
+
+  toggleImport() {
+    this.importOpen = !this.importOpen;
+    this.request?.unsubscribe();
+    this.importing = false;
+    this.profileMessage = '';
+  }
+
+  importProfile() {
+    const id = this.profileId.trim();
+    if (this.importing || !/^[1-9]\d*$/.test(id)) return;
+    this.importing = true;
+    this.profileMessage = '';
+    this.request = this.http.get<Record<string, User>>(`https://edominations.com/en/api/citizen/${id}`)
+      .pipe(timeout(12000))
+      .subscribe({
+        next: response => {
+          this.importing = false;
+          const citizen = response && (response[0] ?? response[id]);
+          if (!citizen) {
+            this.profileMessage = 'Profile not found. Check the ID or enter your stats below.';
+            return;
+          }
+          const player: Player = {
+            xp: this.stat(citizen.XP), strength: this.stat(citizen.Strength),
+            rank: this.stat(citizen.MilitaryRank), level: this.stat(citizen.Level)
+          };
+          if (playerError(player)) {
+            this.profileMessage = 'This profile has incomplete stats. Enter your stats below.';
+            return;
+          }
+          this.player = player;
+          this.profileMessage = `Imported stats for ${citizen.Name || 'profile ' + id}.`;
+        },
+        error: () => {
+          this.importing = false;
+          this.profileMessage = 'Couldn’t load this profile. Try again or enter your stats below.';
+        }
+      });
+  }
+
+  private stat(value: unknown): number | null {
+    if (typeof value === 'number' || (typeof value === 'string' && value.trim())) return Number(value);
+    return null;
+  }
+
+  ngOnDestroy() { this.request?.unsubscribe(); }
 }

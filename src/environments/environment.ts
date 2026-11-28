@@ -3,7 +3,15 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: false
+  production: false,
+  nav: {
+    bannedUsers: true,
+    damageCalculator: true,
+    mapParser: false,
+    battleStats: false,
+    monthlyStats: false,
+    weeklyStats: false
+  }
 };
 
 /*

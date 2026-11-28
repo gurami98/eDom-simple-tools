@@ -1,60 +1,52 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import {User} from "../models";
-import {countries} from "../countries";
 import {UserService} from "../services/user.service";
+import {map} from "rxjs";
 
 @Component({
   selector: 'app-banned-users',
   templateUrl: './banned-users.component.html',
   styleUrls: ['./banned-users.component.scss']
 })
-export class BannedUsersComponent implements OnInit {
-  title = 'eDominations-banned-counter';
-  get allUsers(){
-    return this.userService.allUsers;
-  }
-
-  game_date_start = new Date('2017-04-25');
-  game_date_today = new Date();
-
-  diffMilliseconds = this.game_date_today.getTime() - this.game_date_start.getTime();
-  currentEdomDay = Math.floor(this.diffMilliseconds / (1000 * 60 * 60 * 24));
+export class BannedUsersComponent {
+  readonly loading$ = this.userService.loading$;
+  readonly error$ = this.userService.error$;
+  readonly updatedAt$ = this.userService.updatedAt$;
+  readonly progress$ = this.userService.progress$;
+  readonly completedRequests$ = this.userService.completedRequests$;
+  readonly totalRequests = this.userService.totalRequests;
+  readonly recentMonths = 6;
+  private readonly gameDateStart = new Date('2017-04-25');
+  readonly currentEdomDay = Math.floor((Date.now() - this.gameDateStart.getTime()) / (1000 * 60 * 60 * 24));
+  readonly lastSeenCutoffEdomDay = this.calculateCutoffEdomDay(this.recentMonths);
+  readonly bannedUsers$ = this.userService.users$.pipe(
+    map((users) =>
+      users
+        .filter((user) => user.Banned === "Yes" && user.LastSeen >= this.lastSeenCutoffEdomDay)
+        .sort((a, b) => (b.LastSeen !== a.LastSeen ? b.LastSeen - a.LastSeen : b.Level - a.Level))
+    )
+  );
 
   constructor(private userService: UserService) {}
 
-  ngOnInit() {
-    console.log(countries)
-    console.log(`Current eDom Day ${this.currentEdomDay}`);
+  trackByUserId(_: number, user: User): number {
+    return user.ID;
   }
 
-  get bannedUsers():User[] {
-    const bannedUsers = this.allUsers.filter(user => (user.Banned === "Yes" && user.LastSeen >= (this.currentEdomDay - 14)));
-    console.log(bannedUsers.sort((a, b) => b.Level - a.Level).map(user => {
-      return {
-        id: user.ID,
-        name: user.Name,
-        level: user.Level,
-        strength: user.Strength,
-        country: user.CountryName,
-      }
-    }))
-    return bannedUsers.sort((a, b) => {
-      if (b.LastSeen !== a.LastSeen) {
-        return b.LastSeen - a.LastSeen;
-      }
-      return b.Level - a.Level;
-    });
+  openProfile(userId: number): void {
+    window.open(`https://edominations.com/en/profile/${userId}`, '_blank', 'noopener,noreferrer');
   }
 
-  openProfile(userId: number){
-    window.open(`https://edominations.com/en/profile/${userId}`, '_blank')
-  }
-
-  parseDateFromLastSeen(LastSeen: number){
-    const lastSeenDate = new Date(this.game_date_start.getTime() + LastSeen * 24 * 60 * 60 * 1000);
+  parseDateFromLastSeen(lastSeen: number): string {
+    const lastSeenDate = new Date(this.gameDateStart.getTime() + lastSeen * 24 * 60 * 60 * 1000);
     const formattedDate = lastSeenDate.toISOString().split('T')[0];
     const [year, month, day] = formattedDate.split('-');
     return `${day}-${month}-${year}`;
   }
 
+  private calculateCutoffEdomDay(monthsAgo: number): number {
+    const cutoff = new Date();
+    cutoff.setMonth(cutoff.getMonth() - monthsAgo);
+    return Math.floor((cutoff.getTime() - this.gameDateStart.getTime()) / (1000 * 60 * 60 * 24));
+  }
 }

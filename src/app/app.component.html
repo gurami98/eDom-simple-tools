@@ -1,11 +1,41 @@
-<div class="menu-container">
-  <a routerLink="banned-users" routerLinkActive="active-menu">Banned Users</a>
-  <a routerLink="map-resources" routerLinkActive="active-menu">Map Parser</a>
-  <a routerLink="battle-stats" routerLinkActive="active-menu">Battle Stats</a>
-  <a routerLink="monthly-stats" routerLinkActive="active-menu">Monthly Stats</a>
-  <a routerLink="weekly-stats" routerLinkActive="active-menu">Weekly Stats</a>
+<header class="app-shell" [class.mobile-open]="mobileMenuOpen" #appShell>
+<div class="brand"><i aria-hidden="true"></i>eDominations</div>
+<button type="button" class="menu-toggle" [attr.aria-expanded]="mobileMenuOpen" aria-controls="mobile-nav-panel"
+  aria-label="Toggle navigation menu" (click)="toggleMobileMenu()">
+  <span></span><span></span><span></span>
+</button>
+<div class="shell-content" id="mobile-nav-panel">
+  <nav class="menu-container" aria-label="Tools">
+    <a *ngFor="let item of navItems" [routerLink]="item.path" routerLinkActive="active-menu" ariaCurrentWhenActive="page"
+      (click)="closeMobileMenu()">{{ item.label }}</a>
+  </nav>
+  <div class="theme-controls" aria-label="Appearance settings">
+    <div class="theme-select" #themeMenu>
+      <span>Theme</span>
+      <button type="button" class="select-trigger" [attr.aria-expanded]="themeMenuOpen" aria-haspopup="listbox"
+        aria-controls="theme-options" (click)="toggleThemeMenu()" (keydown)="onThemeTriggerKeydown($event)">
+        <span>{{ selectedThemeLabel }}</span>
+      </button>
+      <ul *ngIf="themeMenuOpen" id="theme-options" class="theme-options" role="listbox"
+        [attr.aria-activedescendant]="'theme-option-' + focusedThemeIndex" (keydown)="onThemeListKeydown($event)">
+        <li *ngFor="let option of themeOptions; let i = index" role="presentation">
+          <button type="button" role="option" [id]="'theme-option-' + i" [attr.aria-selected]="option.key === theme"
+            [class.active]="i === focusedThemeIndex" [class.selected]="option.key === theme" (mouseenter)="focusedThemeIndex = i"
+            (click)="selectTheme(option.key)">
+            {{ option.label }}
+          </button>
+        </li>
+      </ul>
+    </div>
+    <label class="mode-toggle" for="darkModeSwitch" [attr.aria-label]="darkMode ? 'Disable dark mode' : 'Enable dark mode'">
+      <input id="darkModeSwitch" type="checkbox" role="switch" [checked]="darkMode" (change)="onDarkModeChange($event)">
+      <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+      <span class="mode-label">{{ darkMode ? 'Dark' : 'Light' }}</span>
+    </label>
+  </div>
+  <div class="credits">
+    <p>Created by <a href="https://edominations.com/en/profile/983" target="_blank">Bloody Avenger</a></p>
+  </div>
 </div>
-<div class="credits">
-  <p>Created by <a href="https://edominations.com/en/profile/983" target="_blank">Bloody Avenger</a></p>
-</div>
+</header>
 <router-outlet></router-outlet>

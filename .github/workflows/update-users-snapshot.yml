@@ -1,0 +1,40 @@
+name: Update Users Snapshot
+
+on:
+  schedule:
+    - cron: '15 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate users snapshot
+        run: npm run sync:users-snapshot
+
+      - name: Commit and push snapshot
+        run: |
+          if [[ -n "$(git status --porcelain src/assets/data/users-snapshot.json)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/assets/data/users-snapshot.json
+            git commit -m "chore: update users snapshot"
+            git push
+          else
+            echo "No snapshot changes to commit."
+          fi

@@ -11,15 +11,7 @@
   justify-content: center;
 }
 
-input{
-  border: 1px solid black;
-}
 
-button:disabled{
-  opacity: 0.8;
-  background-color: gray;
-  cursor: default;
-}
 
 .battle-stats-container{
   display: flex;

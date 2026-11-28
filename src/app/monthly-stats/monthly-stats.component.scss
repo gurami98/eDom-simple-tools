@@ -7,11 +7,18 @@
   margin-top: 8px;
 }
 
-.tabs-container{
-  display: flex;
-  gap: 16px;
-  margin-left: 16px;
-  margin-bottom: 16px;
+.users-container{
+  .col{
+    &:first-child{
+      width: 5%;
+    }
+    &:nth-child(2){
+      width: 10%;
+    }
+    &:nth-child(3){
+      width: 30%;
+    }
+  }
 }
 
 

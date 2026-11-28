@@ -15,6 +15,15 @@ export interface User {
   CS: string;
   Last7DaysDamage: number;
   Last7DaysHit: number;
+  STATUS: number;
+  XP: number;
+  Energy: number;
+  Rank: number;
+  TotalDMG: number;
+  TruePatriotDmg: number;
+  TrueAllyDmg: number;
+  TrueRevolutionaryDmg: number;
+  DMG1HIT: number;
 }
 
 export interface UsersResponse {
@@ -42,6 +51,7 @@ export interface UserStats{
   SIDE: "attack" | "defense";
   Unit: number;
   CS: string;
+  DMG1HIT: number;
 }
 
 export interface ResourcesResponse {

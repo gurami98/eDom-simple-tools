@@ -1,3 +1,11 @@
 export const environment = {
-  production: true
+  production: true,
+  nav: {
+    bannedUsers: true,
+    damageCalculator: true,
+    mapParser: false,
+    battleStats: false,
+    monthlyStats: false,
+    weeklyStats: false
+  }
 };
