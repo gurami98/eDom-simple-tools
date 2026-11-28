@@ -1,20 +1,23 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { HttpClient } from "@angular/common/http";
-import {tap} from "rxjs";
-import {Resource, ResourcesResponse} from "../models";
-import {countries} from "../countries";
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { tap } from 'rxjs';
+import { countries } from '../countries';
+import { Resource, ResourcesResponse } from '../models';
 
 @Component({
-    selector: 'app-map-bonuses',
-    templateUrl: './map-bonuses.component.html',
-    styleUrls: ['./map-bonuses.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-map-bonuses',
+  templateUrl: './map-bonuses.component.html',
+  styleUrls: ['./map-bonuses.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule]
 })
 export class MapBonusesComponent implements OnInit {
+  private readonly http = inject(HttpClient);
+
   resources: Resource[] = [];
-  resourceType: string = 'weapon';
-  resourceRarity: boolean = true;
+  resourceType = 'weapon';
+  resourceRarity = true;
 
   resourceTypes: Record<string, string[]> = {
     food: ["Salt", "Grain", "Fruit", "Seafood", "Meat"],
@@ -26,8 +29,6 @@ export class MapBonusesComponent implements OnInit {
     weapon: ["Petrol"],
     house: ["Clay"]
   };
-  constructor(private http: HttpClient) {}
-
   ngOnInit(): void {
     this.fetchMapResourcesData();
   }

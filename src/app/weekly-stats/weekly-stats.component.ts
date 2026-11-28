@@ -1,18 +1,19 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import {countries} from "../countries";
-import {User, UsersResponse} from "../models";
-import {forkJoin, tap} from "rxjs";
-import { HttpClient } from "@angular/common/http";
-import {UserService} from "../services/user.service";
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { forkJoin } from 'rxjs';
+import { User } from '../models';
+import { UserService } from '../services/user.service';
 
 @Component({
-    selector: 'app-weekly-stats',
-    templateUrl: './weekly-stats.component.html',
-    styleUrls: ['./weekly-stats.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-weekly-stats',
+  templateUrl: './weekly-stats.component.html',
+  styleUrls: ['./weekly-stats.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class WeeklyStatsComponent implements OnInit {
+export class WeeklyStatsComponent {
+  private readonly http = inject(HttpClient);
+  private readonly userService = inject(UserService);
+
   get allUsers(){
     return this.userService.allUsers;
   }
@@ -28,11 +29,6 @@ export class WeeklyStatsComponent implements OnInit {
 
   diffMilliseconds = this.game_date_today.getTime() - this.game_date_start.getTime();
   currentEdomDay = Math.floor(this.diffMilliseconds / (1000 * 60 * 60 * 24));
-  constructor(private http: HttpClient, private userService: UserService) { }
-
-  ngOnInit(): void {
-  }
-
   getWeeklyStats(){
     const filteredUsers = this.allUsers.filter(user => (user.Banned === "No" && user.LastSeen >= (this.currentEdomDay - 8)));
     console.log(filteredUsers);

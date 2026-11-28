@@ -1,16 +1,19 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import {User} from "../models";
-import {UserService} from "../services/user.service";
-import {map} from "rxjs";
+import { AsyncPipe, DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { map } from 'rxjs';
+import { User } from '../models';
+import { UserService } from '../services/user.service';
 
 @Component({
-    selector: 'app-banned-users',
-    templateUrl: './banned-users.component.html',
-    styleUrls: ['./banned-users.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-banned-users',
+  templateUrl: './banned-users.component.html',
+  styleUrls: ['./banned-users.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AsyncPipe, DatePipe]
 })
 export class BannedUsersComponent {
+  private readonly userService = inject(UserService);
+
   readonly loading$ = this.userService.loading$;
   readonly error$ = this.userService.error$;
   readonly updatedAt$ = this.userService.updatedAt$;
@@ -28,8 +31,6 @@ export class BannedUsersComponent {
         .sort((a, b) => (b.LastSeen !== a.LastSeen ? b.LastSeen - a.LastSeen : b.Level - a.Level))
     )
   );
-
-  constructor(private userService: UserService) {}
 
   trackByUserId(_: number, user: User): number {
     return user.ID;

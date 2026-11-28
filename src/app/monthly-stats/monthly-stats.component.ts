@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {BattleStatsResponse, User, UserStats} from "../models";
 import {
   concatMap,
@@ -10,15 +10,18 @@ import {
   toArray
 } from "rxjs";
 import { HttpClient } from "@angular/common/http";
+import { FormsModule } from '@angular/forms';
 
 @Component({
-    selector: 'app-monthly-stats',
-    templateUrl: './monthly-stats.component.html',
-    styleUrls: ['./monthly-stats.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-monthly-stats',
+  templateUrl: './monthly-stats.component.html',
+  styleUrls: ['./monthly-stats.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule]
 })
-export class MonthlyStatsComponent implements OnInit {
+export class MonthlyStatsComponent {
+  private readonly http = inject(HttpClient);
+
   country = ''
   baseUrl = 'https://edominations.com/en/api/battle-damage'
 
@@ -110,12 +113,6 @@ export class MonthlyStatsComponent implements OnInit {
   loading: boolean = false;
 
   showPlayerLeaderboard: boolean = true;
-
-  constructor(private http: HttpClient) { }
-
-  ngOnInit(): void {
-    // this.getStats();
-  }
 
   filterByCountry(value: string) {
     const query = value.trim().toLowerCase();

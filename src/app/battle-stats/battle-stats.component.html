@@ -7,10 +7,10 @@
 </div>
 
 
-@if (userStats.length) {
+@if (userStats().length) {
   <div class="battle-stats-container">
     <div class="table-container">
-      Soldier count: {{attackingSide.length}}
+      Soldier count: {{ attackingSide().length }}
       <div class="table-header-container">
         <div class="col">
           <p>Avatar</p>
@@ -25,7 +25,7 @@
           <p>Damage</p>
         </div>
       </div>
-      @for (user of attackingSide; track user) {
+      @for (user of attackingSide(); track user) {
         <div
           class="table-row-container" (click)="openProfile(user.ID)">
           <div class="col img-container">
@@ -44,7 +44,7 @@
       }
     </div>
     <div class="table-container">
-      Soldier count: {{defendingSide.length}}
+      Soldier count: {{ defendingSide().length }}
       <div class="table-header-container">
         <div class="col">
           <p>Avatar</p>
@@ -59,7 +59,7 @@
           <p>Damage</p>
         </div>
       </div>
-      @for (user of defendingSide; track user) {
+      @for (user of defendingSide(); track user) {
         <div
           class="table-row-container" (click)="openProfile(user.ID)">
           <div class="col img-container">

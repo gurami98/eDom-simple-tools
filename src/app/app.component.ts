@@ -1,5 +1,6 @@
-import {Component, ElementRef, HostListener, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
-import {environment} from "../environments/environment";
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnInit, ViewChild, computed, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { environment } from '../environments/environment';
 
 type ThemeKey = 'combat' | 'ember' | 'royal' | 'contrast';
 
@@ -14,11 +15,11 @@ interface NavItem {
 }
 
 @Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, RouterLinkActive, RouterOutlet]
 })
 export class AppComponent implements OnInit {
   @ViewChild('appShell') appShellRef?: ElementRef<HTMLElement>;
@@ -32,47 +33,46 @@ export class AppComponent implements OnInit {
   ];
   readonly navItems: NavItem[] = this.buildNavItems();
 
-  theme: ThemeKey = 'combat';
-  darkMode = false;
-  mobileMenuOpen = false;
-  themeMenuOpen = false;
-  focusedThemeIndex = 0;
-
-  get selectedThemeLabel(): string {
-    return this.themeOptions.find((option) => option.key === this.theme)?.label ?? 'Theme';
-  }
+  readonly theme = signal<ThemeKey>('combat');
+  readonly darkMode = signal(false);
+  readonly mobileMenuOpen = signal(false);
+  readonly themeMenuOpen = signal(false);
+  readonly focusedThemeIndex = signal(0);
+  readonly selectedThemeLabel = computed(
+    () => this.themeOptions.find((option) => option.key === this.theme())?.label ?? 'Theme'
+  );
 
   ngOnInit(): void {
     const savedTheme = localStorage.getItem('app-theme');
     const savedMode = localStorage.getItem('app-dark-mode');
 
     if (this.isThemeKey(savedTheme)) {
-      this.theme = savedTheme;
+      this.theme.set(savedTheme);
     }
 
-    this.darkMode = savedMode === '1';
+    this.darkMode.set(savedMode === '1');
     this.applyTheme();
   }
 
   setTheme(theme: ThemeKey): void {
-    this.theme = theme;
+    this.theme.set(theme);
     localStorage.setItem('app-theme', theme);
     this.applyTheme();
   }
 
   toggleThemeMenu(): void {
-    this.themeMenuOpen ? this.closeThemeMenu() : this.openThemeMenu();
+    this.themeMenuOpen() ? this.closeThemeMenu() : this.openThemeMenu();
   }
 
   toggleMobileMenu(): void {
-    this.mobileMenuOpen = !this.mobileMenuOpen;
-    if (!this.mobileMenuOpen) {
+    this.mobileMenuOpen.update((open) => !open);
+    if (!this.mobileMenuOpen()) {
       this.closeThemeMenu();
     }
   }
 
   closeMobileMenu(): void {
-    this.mobileMenuOpen = false;
+    this.mobileMenuOpen.set(false);
     this.closeThemeMenu();
   }
 
@@ -89,31 +89,31 @@ export class AppComponent implements OnInit {
   }
 
   onThemeListKeydown(event: KeyboardEvent): void {
-    if (!this.themeMenuOpen) {
+    if (!this.themeMenuOpen()) {
       return;
     }
 
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        this.focusedThemeIndex = (this.focusedThemeIndex + 1) % this.themeOptions.length;
+        this.focusedThemeIndex.update((index) => (index + 1) % this.themeOptions.length);
         break;
       case 'ArrowUp':
         event.preventDefault();
-        this.focusedThemeIndex = (this.focusedThemeIndex - 1 + this.themeOptions.length) % this.themeOptions.length;
+        this.focusedThemeIndex.update((index) => (index - 1 + this.themeOptions.length) % this.themeOptions.length);
         break;
       case 'Home':
         event.preventDefault();
-        this.focusedThemeIndex = 0;
+        this.focusedThemeIndex.set(0);
         break;
       case 'End':
         event.preventDefault();
-        this.focusedThemeIndex = this.themeOptions.length - 1;
+        this.focusedThemeIndex.set(this.themeOptions.length - 1);
         break;
       case 'Enter':
       case ' ':
         event.preventDefault();
-        this.selectTheme(this.themeOptions[this.focusedThemeIndex].key);
+        this.selectTheme(this.themeOptions[this.focusedThemeIndex()].key);
         break;
       case 'Escape':
         event.preventDefault();
@@ -129,13 +129,17 @@ export class AppComponent implements OnInit {
 
   onDarkModeChange(event: Event): void {
     const target = event.target as HTMLInputElement | null;
-    this.darkMode = !!target?.checked;
+    this.darkMode.set(!!target?.checked);
     this.persistDarkMode();
     this.applyTheme();
   }
 
+  setFocusedThemeIndex(index: number): void {
+    this.focusedThemeIndex.set(index);
+  }
+
   private persistDarkMode(): void {
-    localStorage.setItem('app-dark-mode', this.darkMode ? '1' : '0');
+    localStorage.setItem('app-dark-mode', this.darkMode() ? '1' : '0');
   }
 
   private isThemeKey(value: string | null): value is ThemeKey {
@@ -146,11 +150,11 @@ export class AppComponent implements OnInit {
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as Node;
 
-    if (this.themeMenuOpen && this.themeMenuRef && !this.themeMenuRef.nativeElement.contains(target)) {
+    if (this.themeMenuOpen() && this.themeMenuRef && !this.themeMenuRef.nativeElement.contains(target)) {
       this.closeThemeMenu();
     }
 
-    if (this.mobileMenuOpen && this.appShellRef && !this.appShellRef.nativeElement.contains(target)) {
+    if (this.mobileMenuOpen() && this.appShellRef && !this.appShellRef.nativeElement.contains(target)) {
       this.closeMobileMenu();
     }
   }
@@ -163,26 +167,26 @@ export class AppComponent implements OnInit {
 
   @HostListener('window:resize')
   onWindowResize(): void {
-    if (window.innerWidth > 640 && this.mobileMenuOpen) {
+    if (window.innerWidth > 640 && this.mobileMenuOpen()) {
       this.closeMobileMenu();
     }
   }
 
   private openThemeMenu(fromEnd = false): void {
-    this.themeMenuOpen = true;
-    const selectedIndex = this.themeOptions.findIndex((option) => option.key === this.theme);
-    this.focusedThemeIndex = fromEnd
-      ? (selectedIndex > -1 ? selectedIndex : this.themeOptions.length - 1)
-      : Math.max(selectedIndex, 0);
+    this.themeMenuOpen.set(true);
+    const selectedIndex = this.themeOptions.findIndex((option) => option.key === this.theme());
+    this.focusedThemeIndex.set(
+      fromEnd ? (selectedIndex > -1 ? selectedIndex : this.themeOptions.length - 1) : Math.max(selectedIndex, 0)
+    );
   }
 
   private closeThemeMenu(): void {
-    this.themeMenuOpen = false;
+    this.themeMenuOpen.set(false);
   }
 
   private applyTheme(): void {
-    document.body.dataset['theme'] = this.theme;
-    document.body.classList.toggle('dark-mode', this.darkMode);
+    document.body.dataset['theme'] = this.theme();
+    document.body.classList.toggle('dark-mode', this.darkMode());
   }
 
   private buildNavItems(): NavItem[] {
