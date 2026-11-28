@@ -1,82 +1,90 @@
-<h1 class="battles-title">BATTLE STATS</h1>
+<section class="battle-stats-page">
+  <header class="page-header">
+    <h1>Battle Stats</h1>
+    <p>Check both sides of a battle by ID, sorted by highest damage.</p>
+  </header>
 
-<div class="battle-check-container">
-  <label for="battleId">Put battle ID</label>
-  <input type="number" id="battleId" name="battleId" [formControl]="battleIdFormControl">
-  <button [disabled]="!battleIdFormControl.valid" (click)="getBattleStats()">check</button>
-</div>
-
-
-@if (userStats().length) {
-  <div class="battle-stats-container">
-    <div class="table-container">
-      Soldier count: {{ attackingSide().length }}
-      <div class="table-header-container">
-        <div class="col">
-          <p>Avatar</p>
-        </div>
-        <div class="col">
-          <p>Name</p>
-        </div>
-        <div class="col">
-          <p>Hits</p>
-        </div>
-        <div class="col">
-          <p>Damage</p>
-        </div>
-      </div>
-      @for (user of attackingSide(); track user) {
-        <div
-          class="table-row-container" (click)="openProfile(user.ID)">
-          <div class="col img-container">
-            <img [src]="'https://edominations.com/public/upload/citizen/' + user.ID + '.webp'" alt="avatar">
-          </div>
-          <div class="col">
-            <p>{{ user.Name }}</p>
-          </div>
-          <div class="col">
-            <p>{{ user.Hits }}</p>
-          </div>
-          <div class="col">
-            <p>{{ user.DMG.toLocaleString() }}</p>
-          </div>
-        </div>
-      }
+  <form class="search-form" (submit)="onSubmit($event)">
+    <label for="battleId">Battle ID</label>
+    <div class="search-row">
+      <input
+        id="battleId"
+        name="battleId"
+        type="text"
+        inputmode="numeric"
+        placeholder="e.g. 98321"
+        [formControl]="battleIdFormControl"
+      />
+      <app-ui-button
+        type="submit"
+        label="Check"
+        loadingLabel="Loading..."
+        [loading]="loading()"
+        [disabled]="battleIdFormControl.invalid"
+      />
     </div>
-    <div class="table-container">
-      Soldier count: {{ defendingSide().length }}
-      <div class="table-header-container">
-        <div class="col">
-          <p>Avatar</p>
-        </div>
-        <div class="col">
-          <p>Name</p>
-        </div>
-        <div class="col">
-          <p>Hits</p>
-        </div>
-        <div class="col">
-          <p>Damage</p>
-        </div>
-      </div>
-      @for (user of defendingSide(); track user) {
-        <div
-          class="table-row-container" (click)="openProfile(user.ID)">
-          <div class="col img-container">
-            <img [src]="'https://edominations.com/public/upload/citizen/' + user.ID + '.webp'" alt="avatar">
-          </div>
-          <div class="col">
-            <p>{{ user.Name }}</p>
-          </div>
-          <div class="col">
-            <p>{{ user.Hits }}</p>
-          </div>
-          <div class="col">
-            <p>{{ user.DMG.toLocaleString() }}</p>
-          </div>
-        </div>
-      }
+  </form>
+
+  @if (error()) {
+    <p class="status status-error">{{ error() }}</p>
+  } @else if (submittedBattleId() && loading()) {
+    <p class="status">Loading battle #{{ submittedBattleId() }}...</p>
+  }
+
+  @if (hasResults()) {
+    <div class="summary">
+      <span>Battle #{{ submittedBattleId() }}</span>
+      <span>{{ userStats().length }} soldiers</span>
+      <span>Total damage {{ totalDamage() | number }}</span>
     </div>
-  </div>
-}
+
+    <div class="sides-grid">
+      <section class="side-panel">
+        <header class="side-header">
+          <h2>Attacking Side</h2>
+          <span>{{ attackingSide().length }} soldiers</span>
+        </header>
+        <div class="rows-header" aria-hidden="true">
+          <span>Avatar</span>
+          <span>Name</span>
+          <span>Hits</span>
+          <span>Damage</span>
+        </div>
+        @for (user of attackingSide(); track user.ID) {
+          <button class="user-row" type="button" (click)="openProfile(user.ID)">
+            <span class="cell avatar">
+              <img [src]="avatarUrl(user.ID)" [alt]="user.Name" loading="lazy" (error)="onAvatarError($event)" />
+            </span>
+            <span class="cell name" [title]="user.Name">{{ user.Name }}</span>
+            <span class="cell hits">{{ user.Hits | number }}</span>
+            <span class="cell damage">{{ user.DMG | number }}</span>
+          </button>
+        }
+      </section>
+
+      <section class="side-panel">
+        <header class="side-header">
+          <h2>Defending Side</h2>
+          <span>{{ defendingSide().length }} soldiers</span>
+        </header>
+        <div class="rows-header" aria-hidden="true">
+          <span>Avatar</span>
+          <span>Name</span>
+          <span>Hits</span>
+          <span>Damage</span>
+        </div>
+        @for (user of defendingSide(); track user.ID) {
+          <button class="user-row" type="button" (click)="openProfile(user.ID)">
+            <span class="cell avatar">
+              <img [src]="avatarUrl(user.ID)" [alt]="user.Name" loading="lazy" (error)="onAvatarError($event)" />
+            </span>
+            <span class="cell name" [title]="user.Name">{{ user.Name }}</span>
+            <span class="cell hits">{{ user.Hits | number }}</span>
+            <span class="cell damage">{{ user.DMG | number }}</span>
+          </button>
+        }
+      </section>
+    </div>
+  }
+</section>
 

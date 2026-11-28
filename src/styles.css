@@ -7,8 +7,8 @@
   --surface-bg: #ffffff;
   --surface-alt: #f8faf9;
   --link: #1c4a7f;
-  --button-bg: #2464b1;
-  --button-hover: #1f5698;
+  --button-bg: #2f6f58;
+  --button-hover: #275d49;
   --button-text: #ffffff;
 
   --calc-bg: #f3f5f0;
@@ -132,8 +132,8 @@ body.dark-mode {
   --surface-bg: #161f27;
   --surface-alt: #0f171d;
   --link: #7cc4ff;
-  --button-bg: #1e73c7;
-  --button-hover: #145ea8;
+  --button-bg: #3f8d70;
+  --button-hover: #356f5a;
 
   --calc-bg: #0f171d;
   --calc-ink: #e9f0ed;

@@ -1,0 +1,33 @@
+:host {
+  display: inline-flex;
+}
+
+.ui-button {
+  border: 1px solid var(--button-bg);
+  border-radius: 0.55rem;
+  background: var(--button-bg);
+  color: var(--button-text);
+  padding: 0.58rem 0.85rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;
+}
+
+.ui-button:hover:not(:disabled) {
+  background: var(--button-hover);
+  border-color: var(--button-hover);
+}
+
+.ui-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ui-button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.ui-button:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}

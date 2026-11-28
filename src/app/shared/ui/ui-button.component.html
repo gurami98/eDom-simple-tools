@@ -1,0 +1,8 @@
+<button
+  class="ui-button ui-button-primary"
+  [attr.type]="type"
+  [disabled]="disabled || loading"
+  [attr.aria-busy]="loading"
+>
+  {{ loading ? loadingLabel : label }}
+</button>

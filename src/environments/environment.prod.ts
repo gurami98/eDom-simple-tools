@@ -2,10 +2,10 @@ export const environment = {
   production: true,
   apiBase: 'https://edominations.com/en/api',
   nav: {
-    bannedUsers: true,
+    bannedUsers: false,
     damageCalculator: true,
     mapParser: true,
-    battleStats: false,
+    battleStats: true,
     monthlyStats: false,
     weeklyStats: false
   }
