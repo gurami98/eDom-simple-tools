@@ -1,13 +1,15 @@
-import { Component, OnInit } from '@angular/core';
-import {HttpClient} from "@angular/common/http";
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { HttpClient } from "@angular/common/http";
 import {tap} from "rxjs";
 import {Resource, ResourcesResponse} from "../models";
 import {countries} from "../countries";
 
 @Component({
-  selector: 'app-map-bonuses',
-  templateUrl: './map-bonuses.component.html',
-  styleUrls: ['./map-bonuses.component.scss']
+    selector: 'app-map-bonuses',
+    templateUrl: './map-bonuses.component.html',
+    styleUrls: ['./map-bonuses.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class MapBonusesComponent implements OnInit {
   resources: Resource[] = [];

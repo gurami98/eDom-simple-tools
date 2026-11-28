@@ -10,8 +10,12 @@ import {DamageCalculatorComponent} from "./damage-calculator/damage-calculator.c
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'banned-users',
+    redirectTo: 'damage-calculator',
     pathMatch: "full"
+  },
+  {
+    path: 'damage-calculator',
+    component: DamageCalculatorComponent
   },
   {
     path: 'banned-users',
@@ -32,10 +36,6 @@ const routes: Routes = [
   {
     path: 'weekly-stats',
     component: WeeklyStatsComponent
-  },
-  {
-    path: 'damage-calculator',
-    component: DamageCalculatorComponent
   }
 ];
 

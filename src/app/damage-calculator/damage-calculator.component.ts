@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription, timeout } from 'rxjs';
 import { User } from '../models';
 import {
@@ -8,9 +8,11 @@ import {
 } from './damage-formula';
 
 @Component({
-  selector: 'app-damage-calculator',
-  templateUrl: './damage-calculator.component.html',
-  styleUrls: ['./damage-calculator.component.scss', './damage-controls.scss']
+    selector: 'app-damage-calculator',
+    templateUrl: './damage-calculator.component.html',
+    styleUrls: ['./damage-calculator.component.scss', './damage-controls.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class DamageCalculatorComponent implements OnDestroy {
   readonly weapons = weapons;

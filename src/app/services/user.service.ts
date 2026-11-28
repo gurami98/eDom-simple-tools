@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {User} from "../models";
-import {HttpClient} from "@angular/common/http";
+import { HttpClient } from "@angular/common/http";
 import {countries} from "../countries";
 import {BehaviorSubject, catchError, concatMap, finalize, from, map, of, switchMap, throwError, toArray} from "rxjs";
 

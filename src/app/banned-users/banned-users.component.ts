@@ -1,12 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import {User} from "../models";
 import {UserService} from "../services/user.service";
 import {map} from "rxjs";
 
 @Component({
-  selector: 'app-banned-users',
-  templateUrl: './banned-users.component.html',
-  styleUrls: ['./banned-users.component.scss']
+    selector: 'app-banned-users',
+    templateUrl: './banned-users.component.html',
+    styleUrls: ['./banned-users.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class BannedUsersComponent {
   readonly loading$ = this.userService.loading$;

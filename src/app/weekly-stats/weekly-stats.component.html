@@ -1,14 +1,15 @@
-<div class="tabs-container" *ngIf="allUsers.length">
-  <button (click)="getPlayerStats()">Weekly stats</button>
-</div>
+@if (allUsers.length) {
+  <div class="tabs-container">
+    <button (click)="getPlayerStats()">Weekly stats</button>
+  </div>
+}
 
-<ng-container *ngIf="usersWithDmg.length && countryRankingArray.length">
+@if (usersWithDmg.length && countryRankingArray.length) {
   <div class="tabs-container">
     <button (click)="showPlayerLeaderboard = true">Players Leaderboard</button>
     <button (click)="showPlayerLeaderboard = false">Country Leaderboard</button>
   </div>
-
-  <ng-container *ngIf="showPlayerLeaderboard">
+  @if (showPlayerLeaderboard) {
     <button (click)="sortUsersByDmg()" style="margin-left: 16px">Sort by dmg</button>
     <button (click)="sortUsersByHits()" style="margin-left: 16px">Sort by hits</button>
     <p class="total-count">Total count: {{ usersWithDmg.length }}</p>
@@ -33,32 +34,33 @@
           <p>Damage</p>
         </div>
       </div>
-      <div *ngFor="let user of usersWithDmg; let i = index;"
-           class="table-row-container user-container"
-           (click)="openProfile(user.ID)">
-        <div class="col">
-          <p>{{ i + 1 }}</p>
+      @for (user of usersWithDmg; track user; let i = $index) {
+        <div
+          class="table-row-container user-container"
+          (click)="openProfile(user.ID)">
+          <div class="col">
+            <p>{{ i + 1 }}</p>
+          </div>
+          <div class="col">
+            <p>{{ user.ID }}</p>
+          </div>
+          <div class="col">
+            <p>{{ user.Name }}</p>
+          </div>
+          <div class="col">
+            <p>{{ user.CS }}</p>
+          </div>
+          <div class="col">
+            <p>{{ user.Last7DaysHit.toLocaleString() }}</p>
+          </div>
+          <div class="col">
+            <p>{{ user.Last7DaysDamage.toLocaleString() }}</p>
+          </div>
         </div>
-        <div class="col">
-          <p>{{ user.ID }}</p>
-        </div>
-        <div class="col">
-          <p>{{ user.Name }}</p>
-        </div>
-        <div class="col">
-          <p>{{ user.CS }}</p>
-        </div>
-        <div class="col">
-          <p>{{ user.Last7DaysHit.toLocaleString() }}</p>
-        </div>
-        <div class="col">
-          <p>{{ user.Last7DaysDamage.toLocaleString() }}</p>
-        </div>
-      </div>
+      }
     </div>
-  </ng-container>
-
-  <ng-container *ngIf="!showPlayerLeaderboard">
+  }
+  @if (!showPlayerLeaderboard) {
     <button (click)="sortCountriesByDmgRanking()" style="margin-left: 16px">sort by dmg</button>
     <button (click)="sortCountriesByHitRanking()" style="margin-left: 16px">sort by hits</button>
     <div class="table-container countries-container">
@@ -76,22 +78,23 @@
           <p>Damage</p>
         </div>
       </div>
-      <div *ngFor="let user of countryRankingArray; let i = index;"
-           class="table-row-container country-container">
-        <div class="col">
-          <p>{{ i + 1 }}</p>
+      @for (user of countryRankingArray; track user; let i = $index) {
+        <div
+          class="table-row-container country-container">
+          <div class="col">
+            <p>{{ i + 1 }}</p>
+          </div>
+          <div class="col">
+            <p>{{ user.Country }}</p>
+          </div>
+          <div class="col">
+            <p>{{ user.Last7DaysHit.toLocaleString() }}</p>
+          </div>
+          <div class="col">
+            <p>{{ user.Last7DaysDamage.toLocaleString() }}</p>
+          </div>
         </div>
-        <div class="col">
-          <p>{{ user.Country }}</p>
-        </div>
-        <div class="col">
-          <p>{{ user.Last7DaysHit.toLocaleString() }}</p>
-        </div>
-        <div class="col">
-          <p>{{ user.Last7DaysDamage.toLocaleString() }}</p>
-        </div>
-      </div>
+      }
     </div>
-  </ng-container>
-
-</ng-container>
+  }
+}

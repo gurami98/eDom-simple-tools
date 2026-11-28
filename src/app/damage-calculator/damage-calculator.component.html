@@ -20,16 +20,20 @@
               [(ngModel)]="profileId" #idField="ngModel" [disabled]="importing" placeholder="e.g. 983">
           </label>
           <button type="submit" [disabled]="idField.invalid || importing">{{ importing ? 'Loading…' : 'Load stats' }}</button>
-          <p class="hint" role="status" *ngIf="profileMessage">{{ profileMessage }}</p>
+          @if (profileMessage) {
+            <p class="hint" role="status">{{ profileMessage }}</p>
+          }
         </form>
         <div class="fields stats">
           <label>Total XP<input type="number" name="xp" [(ngModel)]="player.xp" min="0" step="1" required></label>
           <label>Strength<input type="number" name="strength" [(ngModel)]="player.strength" min="0" step="any" required></label>
           <label>Military rank<input type="number" name="rank" [(ngModel)]="player.rank" min="1" max="96" step="1" required></label>
-          <label *ngIf="player.xp !== null && player.xp < 10000">Profile level
-            <input type="number" name="level" [(ngModel)]="player.level" min="1" step="1" required>
-            <small>Used below 10,000 XP.</small>
-          </label>
+          @if (player.xp !== null && player.xp < 10000) {
+            <label>Profile level
+              <input type="number" name="level" [(ngModel)]="player.level" min="1" step="1" required>
+              <small>Used below 10,000 XP.</small>
+            </label>
+          }
         </div>
       </section>
 
@@ -38,74 +42,97 @@
         <fieldset>
           <legend>Battle round</legend>
           <div class="segments round-options">
-            <label *ngFor="let round of rounds">
-              <input type="radio" name="round" [value]="round.id" [ngModel]="battle.round" (ngModelChange)="setRound($event)">
-              <span><b>R{{ round.id }}</b> {{ round.label }}</span>
-            </label>
+            @for (round of rounds; track round) {
+              <label>
+                <input type="radio" name="round" [value]="round.id" [ngModel]="battle.round" (ngModelChange)="setRound($event)">
+                <span><b>R{{ round.id }}</b> {{ round.label }}</span>
+              </label>
+            }
           </div>
         </fieldset>
         <div class="fields pairs">
           <label>Weapon type
             <select name="weapon" [ngModel]="battle.weapon" (ngModelChange)="setWeapon($event)">
-              <option *ngFor="let id of weaponIds" [ngValue]="id" [disabled]="weapons[id].round[battle.round - 1] == null">{{ weapons[id].label }}</option>
+              @for (id of weaponIds; track id) {
+                <option [ngValue]="id" [disabled]="weapons[id].round[battle.round - 1] == null">{{ weapons[id].label }}</option>
+              }
             </select>
           </label>
           <label>Weapon quality
-            <select *ngIf="weapon.power.length > 1; else fixedQuality" name="quality" [(ngModel)]="battle.quality">
-              <option *ngFor="let q of qualities" [ngValue]="q">Q{{ q }} · ×{{ weapon.power[q - 1] }}</option>
-            </select>
-            <ng-template #fixedQuality><select name="fixedQuality" disabled><option>Fixed · ×{{ weapon.power[0] }}</option></select></ng-template>
+            @if (weapon.power.length > 1) {
+              <select name="quality" [(ngModel)]="battle.quality">
+                @for (q of qualities; track q) {
+                  <option [ngValue]="q">Q{{ q }} · ×{{ weapon.power[q - 1] }}</option>
+                }
+              </select>
+            } @else {
+              <select name="fixedQuality" disabled><option>Fixed · ×{{ weapon.power[0] }}</option></select>
+            }
           </label>
           <label>Damage booster
             <select name="booster" [(ngModel)]="battle.booster"><option [ngValue]="0">None</option>
-              <option *ngFor="let q of boosterQualities" [ngValue]="q * 10">Q{{ q }} · +{{ q * 10 }}%</option>
-            </select>
-          </label>
-          <fieldset>
-            <legend>Hits per click</legend>
-            <div class="segments"><label *ngFor="let hits of [1, 5, 10]">
+            @for (q of boosterQualities; track q) {
+              <option [ngValue]="q * 10">Q{{ q }} · +{{ q * 10 }}%</option>
+            }
+          </select>
+        </label>
+        <fieldset>
+          <legend>Hits per click</legend>
+          <div class="segments">@for (hits of [1, 5, 10]; track hits) {
+            <label>
               <input type="radio" name="hits" [ngModel]="battle.hits" [value]="hits" (ngModelChange)="battle.hits = $event">
               <span>{{ hits }}</span>
-            </label></div>
-          </fieldset>
-        </div>
-      </section>
+            </label>
+          }</div>
+        </fieldset>
+      </div>
+    </section>
 
-      <details class="panel fold">
-        <summary><h2><i class="icon modifier-icon" aria-hidden="true">±</i>Damage modifiers</h2></summary>
-        <div class="fold-body">
-          <h3>Equipment &amp; consumables</h3>
-          <label>Total equipment bonus (%)
-            <input type="number" min="0" step="any" name="equipment" [(ngModel)]="battle.equipment">
-            <small>Use the combined bonus from all pieces and your set, e.g. 12.6 for a full Q5 Damage set.</small>
-          </label>
-          <div class="checks">
-            <label><input type="checkbox" name="warriorPack" [(ngModel)]="battle.warriorPack">Warrior Pack (+20% to booster)</label>
-            <label><input type="checkbox" name="rocket" [(ngModel)]="battle.rocket">Q5 Rocket (+40,000,000 per hit)</label>
-          </div>
-          <h3>Battle conditions</h3>
-          <div class="fields pairs">
-            <label>Battle side<select name="side" [(ngModel)]="battle.side">
-              <optgroup label="Direct War"><option value="attack">Attacking country</option><option value="defense">Defending country</option></optgroup>
-              <optgroup label="Resistance War"><option value="resistance">Resistance</option><option value="occupier">Occupying country</option></optgroup>
-            </select></label>
-            <label>Active military unit bonus<select name="unit" [(ngModel)]="battle.unit">
-              <option *ngFor="let bonus of [0, 2, 4, 7, 10]" [ngValue]="bonus">{{ bonus }}%</option>
-            </select></label>
-            <label *ngIf="battle.side === 'attack'">Surrounding regions<select name="regions" [(ngModel)]="battle.regions">
-              <option *ngFor="let n of [0, 1, 2, 3, 4, 5, 6]" [ngValue]="n">{{ n }} · +{{ n * 2 }}%</option>
-            </select><small>For citizens fighting from home. Count attacker-owned borders at battle start.</small></label>
+    <details class="panel fold">
+      <summary><h2><i class="icon modifier-icon" aria-hidden="true">±</i>Damage modifiers</h2></summary>
+      <div class="fold-body">
+        <h3>Equipment &amp; consumables</h3>
+        <label>Total equipment bonus (%)
+          <input type="number" min="0" step="any" name="equipment" [(ngModel)]="battle.equipment">
+          <small>Use the combined bonus from all pieces and your set, e.g. 12.6 for a full Q5 Damage set.</small>
+        </label>
+        <div class="checks">
+          <label><input type="checkbox" name="warriorPack" [(ngModel)]="battle.warriorPack">Warrior Pack (+20% to booster)</label>
+          <label><input type="checkbox" name="rocket" [(ngModel)]="battle.rocket">Q5 Rocket (+40,000,000 per hit)</label>
+        </div>
+        <h3>Battle conditions</h3>
+        <div class="fields pairs">
+          <label>Battle side<select name="side" [(ngModel)]="battle.side">
+            <optgroup label="Direct War"><option value="attack">Attacking country</option><option value="defense">Defending country</option></optgroup>
+            <optgroup label="Resistance War"><option value="resistance">Resistance</option><option value="occupier">Occupying country</option></optgroup>
+          </select></label>
+          <label>Active military unit bonus<select name="unit" [(ngModel)]="battle.unit">
+            @for (bonus of [0, 2, 4, 7, 10]; track bonus) {
+              <option [ngValue]="bonus">{{ bonus }}%</option>
+            }
+          </select></label>
+          @if (battle.side === 'attack') {
+            <label>Surrounding regions<select name="regions" [(ngModel)]="battle.regions">
+              @for (n of [0, 1, 2, 3, 4, 5, 6]; track n) {
+                <option [ngValue]="n">{{ n }} · +{{ n * 2 }}%</option>
+              }
+              </select><small>For citizens fighting from home. Count attacker-owned borders at battle start.</small></label>
+            }
           </div>
           <div class="checks">
             <label><input type="checkbox" name="enemy" [(ngModel)]="battle.enemy">Natural Enemy (+10%)<small>At home, with your country’s Natural Enemy on either side.</small></label>
             <label><input type="checkbox" name="epic" [(ngModel)]="battle.epic">EPIC battle (+15%)<small>Active from 500,000 battle hits.</small></label>
-            <label *ngIf="battle.round === 3"><input type="checkbox" name="domination" [(ngModel)]="battle.domination">Domination (+3%)<small>Your side won both previous rounds, 5–0.</small></label>
+            @if (battle.round === 3) {
+              <label><input type="checkbox" name="domination" [(ngModel)]="battle.domination">Domination (+3%)<small>Your side won both previous rounds, 5–0.</small></label>
+            }
           </div>
           <h3>Effects after the base hit</h3>
           <div class="checks">
             <label><input type="checkbox" name="alliance" [(ngModel)]="battle.alliance">Alliance Campaign of the Day (+5%)<small>Your alliance has at least three countries.</small></label>
             <label><input type="checkbox" name="artillery" [(ngModel)]="battle.artillery">Artillery triggered (+5%)</label>
-            <label *ngIf="attacking"><input type="checkbox" name="defenseDown" [(ngModel)]="battle.defenseDown">Defense System destroyed (+3%)<small>Within 10 minutes of destruction.</small></label>
+            @if (attacking) {
+              <label><input type="checkbox" name="defenseDown" [(ngModel)]="battle.defenseDown">Defense System destroyed (+3%)<small>Within 10 minutes of destruction.</small></label>
+            }
           </div>
           <div class="fields pairs">
             <label>Sniper extra per hit<input type="number" min="0" step="any" name="sniper" [(ngModel)]="battle.sniper">
@@ -115,7 +142,7 @@
               <small>Enter the effective reduction from active penalties.</small>
             </label>
           </div>
-          <ng-container *ngIf="battle.side === 'resistance'">
+          @if (battle.side === 'resistance') {
             <h3>Resistance bonuses</h3>
             <label>Occupier’s stress points<input type="number" min="0" step="1" name="stress" [(ngModel)]="battle.stress">
               <small>Use yesterday’s total. Above 500 points, each full 500 adds 1%, up to 10%.</small>
@@ -125,7 +152,7 @@
               <label><input type="checkbox" name="resistancePack" [(ngModel)]="battle.resistancePack">Vive la Résistance Pack (+20%)</label>
             </div>
             <p class="hint">The perk and pack apply to citizens of the country being liberated.</p>
-          </ng-container>
+          }
         </div>
       </details>
 
@@ -138,55 +165,79 @@
             <label>Energy bars<input type="number" min="0" step="1" name="energyBars" [(ngModel)]="bars"></label>
           </div>
           <fieldset><legend>Adrenaline count</legend><div class="fields supplies">
-            <label *ngFor="let q of boosterQualities">Q{{ q }}<input type="number" min="0" step="1" name="adrenalineQ{{ q }}" [(ngModel)]="adrenaline[q - 1]"></label>
-          </div></fieldset>
-          <ng-container *ngIf="supplyHits !== null; else invalidInventory">
-            <div class="inventory-result"><span>Available hits <b>{{ supplyHits | number }}</b></span>
-              <span>Inventory damage <b>{{ damage ? ((supplyHits! * damage.hit) | number:'1.0-3') : '—' }}</b></span></div>
-          </ng-container>
-          <ng-template #invalidInventory><p role="status">Use a whole energy pool from 3,000 to 4,200 and whole, nonnegative item counts.</p></ng-template>
-        </div>
-      </details>
-    </div>
-
-    <aside class="results" aria-label="Damage results">
-      <section class="output" aria-live="polite" aria-atomic="true">
-        <div class="radar" aria-hidden="true"></div>
-        <div class="output-heading"><h2>Damage per click</h2><span class="live">Live</span></div>
-        <strong class="headline-number">{{ damage ? (damage.click | number:'1.0-3') : '—' }}</strong>
-        <p class="loadout">{{ weapon.power.length > 1 ? 'Q' + battle.quality + ' ' : '' }}{{ weapon.label }} <span>·</span> R{{ battle.round }} {{ rounds[battle.round - 1].label }}</p>
-        <dl class="output-stats"><div><dt>Damage per hit</dt><dd>{{ damage ? (damage.hit | number:'1.0-3') : '—' }}</dd></div>
-          <div><dt>Hits per click</dt><dd>{{ battle.hits }}</dd></div></dl>
-      </section>
-
-      <section class="panel breakdown">
-        <div class="panel-heading"><h2>Calculation breakdown</h2></div>
-        <ng-container *ngIf="damage as d; else invalidSetup">
-          <dl>
-            <div><dt>XP contribution</dt><dd>{{ d.xpPart | number }}</dd></div>
-            <div><dt>Rank multiplier</dt><dd>×{{ d.rankFactor | number }}</dd></div>
-            <div><dt>Ranked base damage</dt><dd>{{ d.playerBase | number }}</dd></div>
-            <div class="rule"><dt>Weapon power</dt><dd>×{{ d.weaponFactor }}</dd></div>
-            <div><dt>Booster &amp; pack</dt><dd>×{{ d.boosterFactor | number }}</dd></div>
-            <div><dt>Additive modifiers</dt><dd>+{{ d.additive }}% (×{{ d.modifiersFactor | number:'1.0-6' }})</dd></div>
-            <div *ngIf="battle.equipment"><dt>Equipment bonus</dt><dd>+{{ battle.equipment }}%</dd></div>
-            <div><dt>Catch-up bonus</dt><dd>+{{ d.catchUp | number:'1.0-8' }}% (×{{ d.catchUpFactor | number:'1.0-8' }})</dd></div>
-            <div *ngIf="d.rocket"><dt>Q5 Rocket</dt><dd>+{{ d.rocket | number }}</dd></div>
-            <div class="rule"><dt>Rounded base hit</dt><dd>{{ d.baseHit | number }}</dd></div>
-            <div *ngIf="battle.alliance"><dt>Alliance campaign</dt><dd>×1.05</dd></div>
-            <div *ngIf="battle.sniper"><dt>Sniper</dt><dd>+{{ battle.sniper | number }}</dd></div>
-            <div *ngIf="battle.artillery"><dt>Artillery</dt><dd>×1.05</dd></div>
-            <div><dt>Round modifier</dt><dd>×{{ d.roundFactor }}</dd></div>
-            <div *ngIf="battle.penalty"><dt>Damage penalty</dt><dd>−{{ battle.penalty }}%</dd></div>
-            <div *ngIf="attacking && battle.defenseDown"><dt>Defense System destroyed</dt><dd>×1.03</dd></div>
-            <div *ngIf="battle.side === 'resistance' && battle.survivor"><dt>Survivor perk</dt><dd>×1.1</dd></div>
-            <div *ngIf="d.stressPercent"><dt>Stress bonus</dt><dd>+{{ d.stressPercent }}%</dd></div>
-            <div *ngIf="battle.side === 'resistance' && battle.resistancePack"><dt>Résistance Pack</dt><dd>×1.2</dd></div>
-          </dl>
-          <p class="hint rounding">Base damage rounds up per hit before round and battle effects.</p>
-        </ng-container>
-        <ng-template #invalidSetup><p role="status">{{ error }}</p></ng-template>
-      </section>
-    </aside>
+          @for (q of boosterQualities; track q) {
+            <label>Q{{ q }}<input type="number" min="0" step="1" name="adrenalineQ{{ q }}" [(ngModel)]="adrenaline[q - 1]"></label>
+          }
+        </div></fieldset>
+        @if (supplyHits !== null) {
+          <div class="inventory-result"><span>Available hits <b>{{ supplyHits | number }}</b></span>
+          <span>Inventory damage <b>{{ damage ? ((supplyHits! * damage.hit) | number:'1.0-3') : '—' }}</b></span></div>
+        } @else {
+          <p role="status">Use a whole energy pool from 3,000 to 4,200 and whole, nonnegative item counts.</p>
+        }
+      </div>
+    </details>
   </div>
+
+  <aside class="results" aria-label="Damage results">
+    <section class="output" aria-live="polite" aria-atomic="true">
+      <div class="radar" aria-hidden="true"></div>
+      <div class="output-heading"><h2>Damage per click</h2><span class="live">Live</span></div>
+      <strong class="headline-number">{{ damage ? (damage.click | number:'1.0-3') : '—' }}</strong>
+      <p class="loadout">{{ weapon.power.length > 1 ? 'Q' + battle.quality + ' ' : '' }}{{ weapon.label }} <span>·</span> R{{ battle.round }} {{ rounds[battle.round - 1].label }}</p>
+      <dl class="output-stats"><div><dt>Damage per hit</dt><dd>{{ damage ? (damage.hit | number:'1.0-3') : '—' }}</dd></div>
+      <div><dt>Hits per click</dt><dd>{{ battle.hits }}</dd></div></dl>
+    </section>
+
+    <section class="panel breakdown">
+      <div class="panel-heading"><h2>Calculation breakdown</h2></div>
+      @if (damage; as d) {
+        <dl>
+          <div><dt>XP contribution</dt><dd>{{ d.xpPart | number }}</dd></div>
+          <div><dt>Rank multiplier</dt><dd>×{{ d.rankFactor | number }}</dd></div>
+          <div><dt>Ranked base damage</dt><dd>{{ d.playerBase | number }}</dd></div>
+          <div class="rule"><dt>Weapon power</dt><dd>×{{ d.weaponFactor }}</dd></div>
+          <div><dt>Booster &amp; pack</dt><dd>×{{ d.boosterFactor | number }}</dd></div>
+          <div><dt>Additive modifiers</dt><dd>+{{ d.additive }}% (×{{ d.modifiersFactor | number:'1.0-6' }})</dd></div>
+          @if (battle.equipment) {
+            <div><dt>Equipment bonus</dt><dd>+{{ battle.equipment }}%</dd></div>
+          }
+          <div><dt>Catch-up bonus</dt><dd>+{{ d.catchUp | number:'1.0-8' }}% (×{{ d.catchUpFactor | number:'1.0-8' }})</dd></div>
+          @if (d.rocket) {
+            <div><dt>Q5 Rocket</dt><dd>+{{ d.rocket | number }}</dd></div>
+          }
+          <div class="rule"><dt>Rounded base hit</dt><dd>{{ d.baseHit | number }}</dd></div>
+          @if (battle.alliance) {
+            <div><dt>Alliance campaign</dt><dd>×1.05</dd></div>
+          }
+          @if (battle.sniper) {
+            <div><dt>Sniper</dt><dd>+{{ battle.sniper | number }}</dd></div>
+          }
+          @if (battle.artillery) {
+            <div><dt>Artillery</dt><dd>×1.05</dd></div>
+          }
+          <div><dt>Round modifier</dt><dd>×{{ d.roundFactor }}</dd></div>
+          @if (battle.penalty) {
+            <div><dt>Damage penalty</dt><dd>−{{ battle.penalty }}%</dd></div>
+          }
+          @if (attacking && battle.defenseDown) {
+            <div><dt>Defense System destroyed</dt><dd>×1.03</dd></div>
+          }
+          @if (battle.side === 'resistance' && battle.survivor) {
+            <div><dt>Survivor perk</dt><dd>×1.1</dd></div>
+          }
+          @if (d.stressPercent) {
+            <div><dt>Stress bonus</dt><dd>+{{ d.stressPercent }}%</dd></div>
+          }
+          @if (battle.side === 'resistance' && battle.resistancePack) {
+            <div><dt>Résistance Pack</dt><dd>×1.2</dd></div>
+          }
+        </dl>
+        <p class="hint rounding">Base damage rounds up per hit before round and battle effects.</p>
+      } @else {
+        <p role="status">{{ error }}</p>
+      }
+    </section>
+  </aside>
+</div>
 </main>

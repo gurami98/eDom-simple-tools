@@ -72,101 +72,102 @@
 </div>
 
 
-<ng-container *ngIf="rankingArray.length && countryRankingArray.length && !loading">
-
-<!--<h1 class="title">Current month stats (1 May / battleID {{firstBattleIdMay}} - {{ todayDate }} / battleID {{lastBattleIdMay}})</h1>-->
-
-<div class="tabs-container">
-  <button (click)="showPlayerLeaderboard = true">Players Leaderboard</button>
-  <button (click)="showPlayerLeaderboard = false">Country Leaderboard</button>
-</div>
-
-<ng-container *ngIf="showPlayerLeaderboard">
-  <button (click)="sortPlayersByDmgRanking()" style="margin-left: 16px">Sort by dmg</button>
-  <button (click)="sortPlayersByHitRanking()" style="margin-left: 16px">Sort by hits</button>
-  <p class="total-count">Total count: {{filteredRankingArray.length}}</p>
-  <div class="table-container users-container">
-    <div class="table-header-container users-container-header">
-      <div class="col">
-        <p>#</p>
-      </div>
-      <div class="col">
-        <p>ID</p>
-      </div>
-      <div class="col">
-        <p>Name</p>
-      </div>
-      <div class="col">
-        <p>Country</p>
-      </div>
-      <div class="col">
-        <p>Hits</p>
-      </div>
-      <div class="col">
-        <p>Damage</p>
-      </div>
-    </div>
-    <div *ngFor="let user of filteredRankingArray; let i = index;"
-         class="table-row-container user-container"
-         (click)="openProfile(user.ID)">
-      <div class="col">
-        <p>{{i+1}}</p>
-      </div>
-      <div class="col">
-        <p>{{user.ID}}</p>
-      </div>
-      <div class="col">
-        <p>{{user.Name}}</p>
-      </div>
-      <div class="col">
-        <p>{{user.CS}}</p>
-      </div>
-      <div class="col">
-        <p>{{user.Hits.toLocaleString()}}</p>
-      </div>
-      <div class="col">
-        <p>{{user.DMG.toLocaleString()}}</p>
-      </div>
-    </div>
+@if (rankingArray.length && countryRankingArray.length && !loading) {
+  <!--<h1 class="title">Current month stats (1 May / battleID {{firstBattleIdMay}} - {{ todayDate }} / battleID {{lastBattleIdMay}})</h1>-->
+  <div class="tabs-container">
+    <button (click)="showPlayerLeaderboard = true">Players Leaderboard</button>
+    <button (click)="showPlayerLeaderboard = false">Country Leaderboard</button>
   </div>
-</ng-container>
-
-<ng-container *ngIf="!showPlayerLeaderboard">
-  <button (click)="sortCountriesByDmgRanking()" style="margin-left: 16px">sort by dmg</button>
-  <button (click)="sortCountriesByHitRanking()" style="margin-left: 16px">sort by hits</button>
-  <div class="table-container countries-container">
-    <div class="table-header-container countries-container-header">
-      <div class="col">
-        <p>#</p>
+  @if (showPlayerLeaderboard) {
+    <button (click)="sortPlayersByDmgRanking()" style="margin-left: 16px">Sort by dmg</button>
+    <button (click)="sortPlayersByHitRanking()" style="margin-left: 16px">Sort by hits</button>
+    <p class="total-count">Total count: {{filteredRankingArray.length}}</p>
+    <div class="table-container users-container">
+      <div class="table-header-container users-container-header">
+        <div class="col">
+          <p>#</p>
+        </div>
+        <div class="col">
+          <p>ID</p>
+        </div>
+        <div class="col">
+          <p>Name</p>
+        </div>
+        <div class="col">
+          <p>Country</p>
+        </div>
+        <div class="col">
+          <p>Hits</p>
+        </div>
+        <div class="col">
+          <p>Damage</p>
+        </div>
       </div>
-      <div class="col">
-        <p>Country</p>
-      </div>
-      <div class="col">
-        <p>Hits</p>
-      </div>
-      <div class="col">
-        <p>Damage</p>
-      </div>
+      @for (user of filteredRankingArray; track user; let i = $index) {
+        <div
+          class="table-row-container user-container"
+          (click)="openProfile(user.ID)">
+          <div class="col">
+            <p>{{i+1}}</p>
+          </div>
+          <div class="col">
+            <p>{{user.ID}}</p>
+          </div>
+          <div class="col">
+            <p>{{user.Name}}</p>
+          </div>
+          <div class="col">
+            <p>{{user.CS}}</p>
+          </div>
+          <div class="col">
+            <p>{{user.Hits.toLocaleString()}}</p>
+          </div>
+          <div class="col">
+            <p>{{user.DMG.toLocaleString()}}</p>
+          </div>
+        </div>
+      }
     </div>
-    <div *ngFor="let user of countryRankingArray; let i = index;"
-         class="table-row-container country-container">
-      <div class="col">
-        <p>{{i+1}}</p>
+  }
+  @if (!showPlayerLeaderboard) {
+    <button (click)="sortCountriesByDmgRanking()" style="margin-left: 16px">sort by dmg</button>
+    <button (click)="sortCountriesByHitRanking()" style="margin-left: 16px">sort by hits</button>
+    <div class="table-container countries-container">
+      <div class="table-header-container countries-container-header">
+        <div class="col">
+          <p>#</p>
+        </div>
+        <div class="col">
+          <p>Country</p>
+        </div>
+        <div class="col">
+          <p>Hits</p>
+        </div>
+        <div class="col">
+          <p>Damage</p>
+        </div>
       </div>
-      <div class="col">
-        <p>{{user.Country}}</p>
-      </div>
-      <div class="col">
-        <p>{{user.Hits.toLocaleString()}}</p>
-      </div>
-      <div class="col">
-        <p>{{user.DMG.toLocaleString()}}</p>
-      </div>
+      @for (user of countryRankingArray; track user; let i = $index) {
+        <div
+          class="table-row-container country-container">
+          <div class="col">
+            <p>{{i+1}}</p>
+          </div>
+          <div class="col">
+            <p>{{user.Country}}</p>
+          </div>
+          <div class="col">
+            <p>{{user.Hits.toLocaleString()}}</p>
+          </div>
+          <div class="col">
+            <p>{{user.DMG.toLocaleString()}}</p>
+          </div>
+        </div>
+      }
     </div>
-  </div>
-</ng-container>
+  }
+}
 
-</ng-container>
-
-<h2 class="total-count" *ngIf="loading">Loading...</h2>
+@if (loading) {
+  <h2 class="total-count">Loading...</h2>
+}

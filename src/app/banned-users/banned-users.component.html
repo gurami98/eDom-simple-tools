@@ -6,21 +6,26 @@
     </div>
   </header>
 
-  <p class="meta" *ngIf="updatedAt$ | async as updatedAt">Updated: {{ updatedAt | date:'medium' }}</p>
-  <div class="loading-wrap" *ngIf="loading$ | async">
-    <p class="status loading">Loading users from eDominations API...</p>
-    <div class="progress-track" aria-hidden="true">
-      <div class="progress-fill" [style.width.%]="(progress$ | async) ?? 0"></div>
+  @if (updatedAt$ | async; as updatedAt) {
+    <p class="meta">Updated: {{ updatedAt | date:'medium' }}</p>
+  }
+  @if (loading$ | async) {
+    <div class="loading-wrap">
+      <p class="status loading">Loading users from eDominations API...</p>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" [style.width.%]="(progress$ | async) ?? 0"></div>
+      </div>
+      <p class="progress-meta">
+        {{ (progress$ | async) ?? 0 }}% · {{ (completedRequests$ | async) ?? 0 }}/{{ totalRequests }} countries
+      </p>
     </div>
-    <p class="progress-meta">
-      {{ (progress$ | async) ?? 0 }}% · {{ (completedRequests$ | async) ?? 0 }}/{{ totalRequests }} countries
-    </p>
-  </div>
-  <p class="status error" *ngIf="error$ | async as error">{{ error }}</p>
+  }
+  @if (error$ | async; as error) {
+    <p class="status error">{{ error }}</p>
+  }
 
-  <ng-container *ngIf="bannedUsers$ | async as bannedUsers">
+  @if (bannedUsers$ | async; as bannedUsers) {
     <p class="total-count">Total count: <b>{{ bannedUsers.length }}</b></p>
-
     <div class="users-table" role="table" aria-label="Banned users list">
       <div class="table-head" role="row">
         <div role="columnheader">Avatar</div>
@@ -32,30 +37,32 @@
         <div role="columnheader">Rank</div>
         <div role="columnheader">Last Seen</div>
       </div>
-
-      <article *ngFor="let user of bannedUsers; trackBy: trackByUserId"
-        class="table-row" role="row" (click)="openProfile(user.ID)">
-        <div class="cell avatar" role="cell" data-label="Avatar">
-          <img [src]="'https://edominations.com/public/upload/citizen/' + user.Avatar + '.webp'" alt="avatar">
-        </div>
-        <div class="cell" role="cell" data-label="ID">{{ user.ID }}</div>
-        <div class="cell name" role="cell" data-label="Name">{{ user.Name }}</div>
-        <div class="cell" role="cell" data-label="Level">{{ user.Level }}</div>
-        <div class="cell country" role="cell" data-label="Country">
-          <img [src]="'https://edominations.com/public/game/flags/shiny/32/' + user.CountryValue + '.webp'" alt="flag">
-          <span>{{ user.CountryName }}</span>
-        </div>
-        <div class="cell strength" role="cell" data-label="Strength">
-          <span>{{ user.Strength }}</span>
-          <img class="strength-img" src="https://edominations.com/public/game/icons/big_strength.png" alt="strength">
-        </div>
-        <div class="cell rank" role="cell" data-label="Rank">
-          <img [src]="'https://edominations.com/public/game/ranks/' + user.MilitaryRank + '.png'" alt="military rank">
-        </div>
-        <div class="cell" role="cell" data-label="Last Seen">Day {{ user.LastSeen }} ({{ parseDateFromLastSeen(user.LastSeen) }})</div>
-      </article>
+      @for (user of bannedUsers; track trackByUserId($index, user)) {
+        <article
+          class="table-row" role="row" (click)="openProfile(user.ID)">
+          <div class="cell avatar" role="cell" data-label="Avatar">
+            <img [src]="'https://edominations.com/public/upload/citizen/' + user.Avatar + '.webp'" alt="avatar">
+          </div>
+          <div class="cell" role="cell" data-label="ID">{{ user.ID }}</div>
+          <div class="cell name" role="cell" data-label="Name">{{ user.Name }}</div>
+          <div class="cell" role="cell" data-label="Level">{{ user.Level }}</div>
+          <div class="cell country" role="cell" data-label="Country">
+            <img [src]="'https://edominations.com/public/game/flags/shiny/32/' + user.CountryValue + '.webp'" alt="flag">
+            <span>{{ user.CountryName }}</span>
+          </div>
+          <div class="cell strength" role="cell" data-label="Strength">
+            <span>{{ user.Strength }}</span>
+            <img class="strength-img" src="https://edominations.com/public/game/icons/big_strength.png" alt="strength">
+          </div>
+          <div class="cell rank" role="cell" data-label="Rank">
+            <img [src]="'https://edominations.com/public/game/ranks/' + user.MilitaryRank + '.png'" alt="military rank">
+          </div>
+          <div class="cell" role="cell" data-label="Last Seen">Day {{ user.LastSeen }} ({{ parseDateFromLastSeen(user.LastSeen) }})</div>
+        </article>
+      }
     </div>
-
-    <p class="status" *ngIf="(loading$ | async) === false && bannedUsers.length === 0">No banned users found with a last-seen date in the last {{ recentMonths }} months.</p>
-  </ng-container>
+    @if ((loading$ | async) === false && bannedUsers.length === 0) {
+      <p class="status">No banned users found with a last-seen date in the last {{ recentMonths }} months.</p>
+    }
+  }
 </section>

@@ -1,14 +1,16 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {countries} from "../countries";
 import {User, UsersResponse} from "../models";
 import {forkJoin, tap} from "rxjs";
-import {HttpClient} from "@angular/common/http";
+import { HttpClient } from "@angular/common/http";
 import {UserService} from "../services/user.service";
 
 @Component({
-  selector: 'app-weekly-stats',
-  templateUrl: './weekly-stats.component.html',
-  styleUrls: ['./weekly-stats.component.scss']
+    selector: 'app-weekly-stats',
+    templateUrl: './weekly-stats.component.html',
+    styleUrls: ['./weekly-stats.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class WeeklyStatsComponent implements OnInit {
   get allUsers(){

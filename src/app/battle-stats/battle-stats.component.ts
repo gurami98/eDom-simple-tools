@@ -1,14 +1,16 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {UntypedFormControl, Validators} from "@angular/forms";
-import {HttpClient} from "@angular/common/http";
+import { HttpClient } from "@angular/common/http";
 import {tap} from "rxjs";
 import {BattleStatsResponse, UserStats} from "../models";
 import {environment} from "../../environments/environment";
 
 @Component({
-  selector: 'app-battle-stats',
-  templateUrl: './battle-stats.component.html',
-  styleUrls: ['./battle-stats.component.scss']
+    selector: 'app-battle-stats',
+    templateUrl: './battle-stats.component.html',
+    styleUrls: ['./battle-stats.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class BattleStatsComponent implements OnInit {
   baseUrl = 'https://edominations.com/en/api/battle-damage'

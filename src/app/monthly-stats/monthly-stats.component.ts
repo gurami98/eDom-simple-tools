@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {BattleStatsResponse, User, UserStats} from "../models";
 import {
   concatMap,
@@ -9,12 +9,14 @@ import {
   tap,
   toArray
 } from "rxjs";
-import {HttpClient} from "@angular/common/http";
+import { HttpClient } from "@angular/common/http";
 
 @Component({
-  selector: 'app-monthly-stats',
-  templateUrl: './monthly-stats.component.html',
-  styleUrls: ['./monthly-stats.component.scss']
+    selector: 'app-monthly-stats',
+    templateUrl: './monthly-stats.component.html',
+    styleUrls: ['./monthly-stats.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class MonthlyStatsComponent implements OnInit {
   country = ''

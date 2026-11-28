@@ -1,4 +1,4 @@
-import {Component, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
+import {Component, ElementRef, HostListener, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {environment} from "../environments/environment";
 
 type ThemeKey = 'combat' | 'ember' | 'royal' | 'contrast';
@@ -14,9 +14,11 @@ interface NavItem {
 }
 
 @Component({
-  selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+    selector: 'app-root',
+    templateUrl: './app.component.html',
+    styleUrls: ['./app.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class AppComponent implements OnInit {
   @ViewChild('appShell') appShellRef?: ElementRef<HTMLElement>;
@@ -185,12 +187,12 @@ export class AppComponent implements OnInit {
 
   private buildNavItems(): NavItem[] {
     const items: Array<NavItem & {enabled: boolean}> = [
+      {path: 'damage-calculator', label: 'Damage Calculator', enabled: environment.nav.damageCalculator},
       {path: 'banned-users', label: 'Banned Users', enabled: environment.nav.bannedUsers},
       {path: 'map-resources', label: 'Map Parser', enabled: environment.nav.mapParser},
       {path: 'battle-stats', label: 'Battle Stats', enabled: environment.nav.battleStats},
       {path: 'monthly-stats', label: 'Monthly Stats', enabled: environment.nav.monthlyStats},
-      {path: 'weekly-stats', label: 'Weekly Stats', enabled: environment.nav.weeklyStats},
-      {path: 'damage-calculator', label: 'Damage Calculator', enabled: environment.nav.damageCalculator}
+      {path: 'weekly-stats', label: 'Weekly Stats', enabled: environment.nav.weeklyStats}
     ];
     return items.filter((item) => item.enabled).map(({path, label}) => ({path, label}));
   }
