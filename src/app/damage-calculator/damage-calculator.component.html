@@ -2,7 +2,7 @@
   <header class="page-heading">
     <h1>Damage calculator</h1>
     <p>Estimate your damage per hit, per click, and across your inventory.</p>
-    <p class="formula-note">Uses total XP for XP Part (not profile level), plus catch-up, round, and battle modifiers.</p>
+    <p class="formula-note">Use total XP when you know it. If you do not, enter your level and the calculator estimates XP for catch-up.</p>
   </header>
 
   <div class="workspace">
@@ -14,26 +14,34 @@
             {{ importOpen ? 'Close import' : 'Import profile' }}
           </button>
         </div>
-        <form class="import-form" id="profile-import" [hidden]="!importOpen" (ngSubmit)="importProfile()">
-          <label>Profile ID
-            <input name="profileId" type="text" inputmode="numeric" pattern="[1-9][0-9]*" required
-              [(ngModel)]="profileId" #idField="ngModel" [disabled]="importing" placeholder="e.g. 983">
-          </label>
-          <button type="submit" [disabled]="idField.invalid || importing">{{ importing ? 'Loading…' : 'Load stats' }}</button>
-          @if (profileMessage) {
-            <p class="hint" role="status">{{ profileMessage }}</p>
-          }
-        </form>
-        <div class="fields stats">
-          <label>Total XP<input type="number" name="xp" [(ngModel)]="player.xp" min="0" step="1" required></label>
-          <label>Strength<input type="number" name="strength" [(ngModel)]="player.strength" min="0" step="any" required></label>
-          <label>Military rank<input type="number" name="rank" [(ngModel)]="player.rank" min="1" max="96" step="1" required></label>
-          @if (player.xp !== null && player.xp < 10000) {
-            <label>Profile level
-              <input type="number" name="level" [(ngModel)]="player.level" min="1" step="1" required>
-              <small>Used below 10,000 XP.</small>
+        @if (importOpen) {
+          <form class="import-form" id="profile-import" (ngSubmit)="importProfile()">
+            <label>Profile ID
+              <input name="profileId" type="text" inputmode="numeric" pattern="[1-9][0-9]*" required
+                [(ngModel)]="profileId" #idField="ngModel" [disabled]="importing" placeholder="e.g. 983">
             </label>
-          }
+            <button type="submit" [disabled]="idField.invalid || importing">{{ importing ? 'Loading…' : 'Load stats' }}</button>
+            @if (profileMessage) {
+              <p class="hint" role="status">{{ profileMessage }}</p>
+            }
+          </form>
+        }
+        <div class="fields stats">
+          <label>Total XP
+            <input type="number" name="xp" [ngModel]="player.xp" (ngModelChange)="setXp($event)" min="0" step="1">
+          </label>
+          <label>Strength<input type="number" name="strength" [(ngModel)]="player.strength" min="0" step="any" required></label>
+          <label>Profile level
+            <input type="number" name="level" [ngModel]="player.level" (ngModelChange)="setLevel($event)" min="1" step="1" [required]="player.xp === null || player.xp < 10000" placeholder="e.g. 45">
+          </label>
+          <div style="display:flex;flex-direction:column;gap:5px;min-width:0;grid-column:1/-1"><span>Military rank</span>
+            <app-ui-dropdown
+              [fullWidth]="true"
+              [value]="selectedRankValue"
+              [options]="militaryRankOptions"
+              (valueChange)="setRankFromDropdown($event)"
+            />
+          </div>
         </div>
       </section>
 

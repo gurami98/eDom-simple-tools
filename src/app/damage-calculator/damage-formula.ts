@@ -34,7 +34,7 @@ export interface Player {
   rank: number | null;
 }
 
-export const examplePlayer: Player = { xp: 1000000, level: null, strength: 30000, rank: 60 };
+export const examplePlayer: Player = { xp: 1000000, level: 223, strength: 30000, rank: 60 };
 
 export interface Battle {
   round: Round;
@@ -69,9 +69,26 @@ export const defaultBattle: Battle = {
   survivor: false, stress: 0, resistancePack: false
 };
 
+function isWhole(value: number | null): value is number {
+  return value != null && Number.isSafeInteger(value);
+}
+
+export function estimateXpFromLevel(level: number): number {
+  if (level <= 1) return 0;
+  if (level <= 25) return Math.floor(((level - 1) / 24) * 9999);
+  return 10000 + (level - 25) * 5000;
+}
+
+export function estimateLevelFromXp(xp: number): number {
+  if (xp < 10000) return Math.floor((xp / 9999) * 24) + 1;
+  return Math.floor((xp - 10000) / 5000) + 25;
+}
+
 export function playerError({ xp, strength, rank, level }: Player): string {
-  if (xp == null || !Number.isSafeInteger(xp) || xp < 0) return 'Enter total XP as a whole number of 0 or more.';
-  if (xp < 10000 && (level == null || !Number.isSafeInteger(level) || level < 1)) return 'Enter your profile level for XP below 10,000.';
+  const xpKnown = isWhole(xp) && xp >= 0;
+  const levelKnown = isWhole(level) && level >= 1;
+  if (!xpKnown && !levelKnown) return 'Enter total XP, or enter your level if XP is unknown.';
+  if (xpKnown && xp < 10000 && !levelKnown) return 'Enter your profile level for XP below 10,000.';
   if (strength == null || !Number.isFinite(strength) || strength < 0) return 'Enter a strength of 0 or more.';
   if (rank == null || !Number.isInteger(rank) || rank < 1 || rank > 96) return 'Choose a whole military rank from 1 to 96.';
   return '';
@@ -95,7 +112,8 @@ export function calculateDamage(player: Player, b: Battle) {
   const roundFactor = weapon.round[b.round - 1];
   if (roundFactor == null || playerError(player) || battleError(b)) return null;
 
-  const xp = player.xp!;
+  const xpKnown = isWhole(player.xp) && player.xp >= 0;
+  const xp = xpKnown ? player.xp! : estimateXpFromLevel(player.level!);
   const xpPart = xp < 10000 ? player.level! * 5 : 125 + 5 * Math.floor(xp / 5000);
   const rankFactor = 1 + player.rank! * 0.05;
   const playerBase = (xpPart + player.strength!) * rankFactor;

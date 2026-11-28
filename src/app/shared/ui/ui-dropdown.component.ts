@@ -1,9 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListener, Input, Output, inject } from '@angular/core';
-
-interface DropdownOption {
-  value: string;
-  label: string;
-}
+import { UiDropdownOption } from './ui-dropdown.types';
 
 let dropdownId = 0;
 
@@ -11,14 +7,18 @@ let dropdownId = 0;
   selector: 'app-ui-dropdown',
   templateUrl: './ui-dropdown.component.html',
   styleUrls: ['./ui-dropdown.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.full-width]': 'fullWidth'
+  }
 })
 export class UiDropdownComponent {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   @Input() label = '';
   @Input() value = '';
-  @Input() options: DropdownOption[] = [];
+  @Input() options: UiDropdownOption[] = [];
+  @Input() fullWidth = false;
   @Input() disabled = false;
   @Input() id = `ui-dropdown-${++dropdownId}`;
   @Output() readonly valueChange = new EventEmitter<string>();
@@ -27,6 +27,10 @@ export class UiDropdownComponent {
 
   get selectedLabel(): string {
     return this.options.find((option) => option.value === this.value)?.label ?? 'Select';
+  }
+
+  get selectedOption(): UiDropdownOption | undefined {
+    return this.options.find((option) => option.value === this.value);
   }
 
   toggleOpen(): void {
@@ -104,5 +108,11 @@ export class UiDropdownComponent {
     if (this.open && !this.elementRef.nativeElement.contains(target)) {
       this.open = false;
     }
+  }
+
+  onOptionIconError(event: Event): void {
+    const target = event.target as HTMLImageElement | null;
+    if (!target) return;
+    target.style.display = 'none';
   }
 }

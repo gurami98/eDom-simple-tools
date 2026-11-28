@@ -14,7 +14,21 @@
       (click)="toggleOpen()"
       (keydown)="onTriggerKeydown($event)"
     >
-      <span>{{ selectedLabel }}</span>
+      <span class="ui-trigger-value">
+        @if (selectedOption?.iconUrl) {
+          <img
+            class="ui-option-icon"
+            [src]="selectedOption!.iconUrl"
+            [alt]="selectedOption!.iconAlt || selectedOption!.label"
+            width="18"
+            height="18"
+            loading="lazy"
+            decoding="async"
+            (error)="onOptionIconError($event)"
+          >
+        }
+        <span>{{ selectedLabel }}</span>
+      </span>
     </button>
 
     @if (open) {
@@ -37,7 +51,21 @@
               (mouseenter)="setFocusedIndex(i)"
               (click)="selectValue(option.value)"
             >
-              {{ option.label }}
+              <span class="ui-option-row">
+                @if (option.iconUrl) {
+                  <img
+                    class="ui-option-icon"
+                    [src]="option.iconUrl"
+                    [alt]="option.iconAlt || option.label"
+                    width="18"
+                    height="18"
+                    loading="lazy"
+                    decoding="async"
+                    (error)="onOptionIconError($event)"
+                  >
+                }
+                <span>{{ option.label }}</span>
+              </span>
             </button>
           </li>
         }

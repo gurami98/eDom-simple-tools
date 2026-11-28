@@ -2,11 +2,21 @@
   display: inline-flex;
 }
 
+:host(.full-width) {
+  display: flex;
+  width: 100%;
+}
+
 .ui-field {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   color: var(--ui-control-text, var(--app-text));
+}
+
+:host(.full-width) .ui-field {
+  display: flex;
+  width: 100%;
 }
 
 .ui-label {
@@ -17,6 +27,11 @@
 .ui-select-wrap {
   position: relative;
   display: inline-flex;
+}
+
+:host(.full-width) .ui-select-wrap {
+  display: flex;
+  width: 100%;
 }
 
 .ui-trigger::after {
@@ -44,12 +59,26 @@
   text-align: left;
 }
 
+:host(.full-width) .ui-trigger {
+  width: 100%;
+}
+
+.ui-trigger-value,
+.ui-option-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
 .ui-options {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
   z-index: 40;
   min-width: 100%;
+  max-height: min(52vh, 19rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--ui-control-border, var(--app-border));
   border-radius: var(--ui-control-radius, 0.6rem);
   background: var(--ui-control-bg, var(--surface-bg));
@@ -75,6 +104,11 @@
 
 .ui-options button.selected {
   font-weight: 700;
+}
+
+.ui-option-icon {
+  border-radius: 0.2rem;
+  flex: none;
 }
 
 .ui-trigger:focus-visible,
